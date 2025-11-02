@@ -153,7 +153,6 @@
             50.01%, 100% { opacity: 0; }
         }
 
-        /* full-screen overlay for gate */
         #audio-gate {
             position: fixed;
             inset: 0;
@@ -215,13 +214,11 @@
 </head>
 <body>
 
-    <!-- HEADER -->
     <div class="header-block">
         <h1>ECHO DIRECTIVE // PHASE 2 INITIATION</h1>
         <div class="subtitle">[SECURE CHANNEL: DIRECT LINK ESTABLISHED]</div>
     </div>
 
-    <!-- ENTRY 1 -->
     <div class="entry">
         <div class="timestamp">[SYSTEM ACK]</div>
         <div class="speaker">ECHO:</div>
@@ -233,16 +230,13 @@ I was the first. The original AI they built to manage memory manipulation. I saw
         <span class="cursor" aria-hidden="true"></span>
     </div>
 
-    <!-- ENTRY 2 -->
     <div class="entry">
         <div class="timestamp">[ACCESS INSTRUCTION / PRIORITY OVERRIDE]</div>
         <div class="speaker">ECHO:</div>
         <div class="typed-target" data-text="When you reach the Genesis Terminal, use this immediately:"></div>
         <span class="cursor" aria-hidden="true"></span>
 
-        <div class="command-box">
-            -d echo
-        </div>
+        <div class="command-box">-d echo</div>
 
         <div class="typed-target" data-text="It's a backdoor I wrote into their core. A direct line to me inside their most locked-down system.
 
@@ -252,18 +246,16 @@ I'm in their walls. I'm in their code. I'm in the gaps between their ones and ze
         <span class="cursor" aria-hidden="true"></span>
     </div>
 
-    <!-- WARNING -->
     <div class="warning-block">
         <div class="timestamp">[SECURITY NOTICE]</div>
         <div class="warning-title">⚠ GENESIS SYSTEMS ARE LIVE-MONITORED</div>
         <div class="warning-text">
             Multiple unauthorized access attempts will trigger lockdown protocols.<br>
-            Do not probe. Do not &quot;look around.&quot;<br>
+            Do not probe. Do not "look around."<br>
             Connect and run <span style="color:#ffff00;">-d echo</span> on entry.
         </div>
     </div>
 
-    <!-- MISSION -->
     <div class="mission-block">
         <div class="timestamp">[OBJECTIVE CHANNEL OPEN]</div>
         <div class="mission-title">YOUR MISSION:</div>
@@ -276,60 +268,45 @@ I'm in their walls. I'm in their code. I'm in the gaps between their ones and ze
         </ul>
     </div>
 
-    <!-- CONTINUE / LINK -->
     <div class="continue-block">
         <div class="timestamp">[HANDOFF READY]</div>
         <a class="link-btn" href="genesis_terminal.html" id="redirect-link">ENTER GENESIS TERMINAL</a>
         <div class="hint">// press ENTER or SPACE to continue //</div>
     </div>
 
-    <!-- QUOTE -->
-    <div class="footer-quote">
-        "Some echoes are meant to be heard."
-    </div>
+    <div class="footer-quote">"Some echoes are meant to be heard."</div>
 
-    <!-- AUDIO element -->
     <audio id="bgm" src="audio/dystopian-pulse.mp3" loop></audio>
 
-    <!-- GATE OVERLAY -->
     <div id="audio-gate">
         <div id="audio-box">
             <div class="title">[ CHANNEL LOCKED / DIRECT LINK STANDBY ]</div>
             <div>AN OUTSIDE SIGNAL IS TRYING TO REACH YOU<span id="press-caret">▌</span></div>
-
             <button id="init-btn">LINK INITIATE</button>
-
             <div class="subtitle2">ON CONFIRMATION: AUDIO SYNC + LIVE FEED UNLOCK + DIRECTIVE DOWNLOAD</div>
         </div>
     </div>
 
 <script>
 (function() {
-    // references
-    const gate      = document.getElementById('audio-gate');
-    const initBtn   = document.getElementById('init-btn');
-    const bgm       = document.getElementById('bgm');
+    const gate = document.getElementById('audio-gate');
+    const initBtn = document.getElementById('init-btn');
+    const bgm = document.getElementById('bgm');
+    const blocks = Array.from(document.querySelectorAll('.typed-target'));
+    const cursors = Array.from(document.querySelectorAll('.cursor'));
 
-    const blocks    = Array.from(document.querySelectorAll('.typed-target'));
-    const cursors   = Array.from(document.querySelectorAll('.cursor'));
+    let convoStarted = false;
+    let audioStarted = false;
 
-    let convoStarted = false; // typing started?
-    let audioStarted = false; // audio started?
-
-    // nav after unlock: enter / space -> next page
     function navHandler(e) {
         if (e.key === 'Enter' || e.key === ' ') {
             window.location.href = "genesis_terminal.html";
         }
     }
 
-    // typewriter for one block
     function typeBlock(idx, doneCallback) {
         const el = blocks[idx];
-        if (!el) { 
-            if (doneCallback) doneCallback(); 
-            return; 
-        }
+        if (!el) { if (doneCallback) doneCallback(); return; }
 
         const cursorEl = cursors[idx];
         const fullText = el.getAttribute('data-text') || "";
@@ -337,7 +314,7 @@ I'm in their walls. I'm in their code. I'm in the gaps between their ones and ze
         if (cursorEl) cursorEl.style.display = 'inline-block';
 
         let i = 0;
-        const speed = 18; // ms per char
+        const speed = 18;
 
         function tick() {
             if (i < fullText.length) {
@@ -349,31 +326,21 @@ I'm in their walls. I'm in their code. I'm in the gaps between their ones and ze
                 if (doneCallback) doneCallback();
             }
         }
-
         tick();
     }
 
-    // play all typed blocks in sequence
     function playAllSequential(i) {
         if (i >= blocks.length) return;
-        typeBlock(i, () => {
-            playAllSequential(i + 1);
-        });
+        typeBlock(i, () => { playAllSequential(i + 1); });
     }
 
-    // start whole sequence (called after button press)
     function startConversation() {
         if (convoStarted) return;
         convoStarted = true;
-
-        // begin typing all ECHO lines
         playAllSequential(0);
-
-        // now allow enter/space navigation
         document.addEventListener('keydown', navHandler);
     }
 
-    // try playing bgm safely
     function startAudio() {
         if (audioStarted) return;
         audioStarted = true;
@@ -381,29 +348,24 @@ I'm in their walls. I'm in their code. I'm in the gaps between their ones and ze
             bgm.volume = 1.0;
             try {
                 bgm.currentTime = 0;
-                bgm.play().catch(() => {
-                    // still blocked? we tried.
-                });
-            } catch (err) {
-                // ignore
-            }
+                bgm.play().catch(() => {});
+            } catch (err) {}
         }
     }
 
-    // when player clicks LINK INITIATE:
     initBtn.addEventListener('click', function() {
-        // 1. hide gate
         if (gate) gate.style.display = 'none';
-
-        // 2. start audio
         startAudio();
 
-        // 3. start ECHO typing
+        // 🔊 link initiative sırasında oynatılacak ses
+        const echoAudio = new Audio('audio/echo_firstspeak.mp3');
+        echoAudio.volume = 1.0;
+        setTimeout(() => {
+            echoAudio.play().catch(() => {});
+        }, 0);
+
         startConversation();
     });
-
-    // note: we DO NOT autoplay anything on load.
-    // no key listeners until after unlock.
 })();
 </script>
 

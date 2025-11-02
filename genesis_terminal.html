@@ -1,354 +1,648 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Genesis Terminal - Core Systems</title>
-<style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Courier New', monospace;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genesis Terminal - Industrial Core</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
 
-body {
-  background: #1a1a1a;
-  color: #00ffff;
-  min-height: 100vh;
-  overflow: hidden;
-  background-image:
-    linear-gradient(rgba(0,0,0,0.8),rgba(0,0,0,0.8)),
-    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="10" height="10" fill="%23333" opacity="0.3"/></svg>');
-}
+        body {
+            background: #1a1a1a;
+            color: #00ff00;
+            min-height: 100vh;
+            overflow: hidden;
+            background-image: 
+                linear-gradient(rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.9)),
+                linear-gradient(45deg, transparent 49%, rgba(100, 100, 100, 0.1) 50%, transparent 51%),
+                linear-gradient(-45deg, transparent 49%, rgba(100, 100, 100, 0.1) 50%, transparent 51%);
+            background-size: 100% 100%, 50px 50px, 50px 50px;
+        }
 
-/* GATE katmanı */
-#coming-gate {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.95);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 9999;
-  color: #00ff00;
-  text-align: center;
-  font-family: 'Courier New', monospace;
-}
+        .industrial-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 100, 0, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 100, 0, 0.05) 0%, transparent 50%),
+                linear-gradient(90deg, transparent 49%, rgba(150, 150, 150, 0.1) 50%, transparent 51%);
+            pointer-events: none;
+        }
 
-#coming-box {
-  border: 1px solid #00ff00;
-  padding: 2rem 3rem;
-  background: #000;
-  box-shadow: 0 0 20px #00ff00;
-}
+        .terminal-container {
+            max-width: 1200px;
+            margin: 1rem auto;
+            padding: 2rem;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            border: 3px solid #444;
+            border-radius: 5px;
+            box-shadow: 
+                0 0 0 1px #333,
+                0 10px 30px rgba(0, 0, 0, 0.8),
+                inset 0 0 50px rgba(0, 0, 0, 0.9);
+            position: relative;
+            overflow: hidden;
+            height: calc(100vh - 2rem);
+            display: flex;
+            flex-direction: column;
+        }
 
-.typing {
-  display: inline-block;
-  white-space: pre-wrap;
-  overflow: hidden;
-  vertical-align: bottom;
-}
+        .terminal-container:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff4444, #ffaa00, #ff4444);
+            animation: emergencyScan 4s infinite linear;
+        }
 
-.cursor {
-  display: inline-block;
-  width: 0.6em;
-  color: #00ff00;
-  animation: blink 0.8s steps(1) infinite;
-}
+        @keyframes emergencyScan {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
 
-@keyframes blink {
-  0%,50%{opacity:1;}
-  50.01%,100%{opacity:0;}
-}
+        .header {
+            border-bottom: 2px solid #444;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
 
-/* Terminal stilin */
-.industrial-bg {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: 
-    linear-gradient(90deg, transparent 49%, rgba(100,100,100,0.1) 50%, transparent 51%),
-    linear-gradient(transparent 49%, rgba(100,100,100,0.1) 50%, transparent 51%),
-    radial-gradient(circle at 30% 40%, rgba(255,100,0,0.05) 0%, transparent 50%),
-    radial-gradient(circle at 70% 60%, rgba(255,100,0,0.05) 0%, transparent 50%);
-  background-size: 50px 50px, 50px 50px, 200px 200px, 200px 200px;
-  pointer-events: none;
-}
+        .title {
+            font-size: 1.8rem;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            font-weight: normal;
+            letter-spacing: 2px;
+        }
 
-.terminal-container {
-  max-width: 1200px;
-  margin: 1rem auto;
-  padding: 2rem;
-  background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
-  border: 2px solid #444;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px #333, inset 0 0 50px rgba(0,0,0,0.8);
-  position: relative;
-  overflow: hidden;
-}
+        .status-indicators {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.9rem;
+        }
 
-.terminal-container:before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #00ffff, #0088ff, #00ffff);
-  animation: scanLine 3s infinite linear;
-}
+        .status {
+            padding: 0.3rem 0.8rem;
+            background: #333;
+            border: 1px solid #444;
+            border-radius: 3px;
+            font-size: 0.8rem;
+        }
 
-@keyframes scanLine {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
+        .status.critical {
+            background: #442222;
+            border-color: #ff4444;
+            color: #ff4444;
+            animation: blink 1s infinite;
+        }
 
-.header {
-  border-bottom: 1px solid #444;
-  padding-bottom: 1rem;
-  margin-bottom: 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
 
-.title {
-  font-size: 1.5rem;
-  color: #00ffff;
-  text-shadow: 0 0 10px #00ffff;
-  font-weight: normal;
-  letter-spacing: 2px;
-}
+        .console-area {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+            min-height: 0;
+            flex: 1;
+        }
 
-.status-indicators {
-  display: flex;
-  gap: 1rem;
-  font-size: 0.8rem;
-}
+        .main-console {
+            background: #000;
+            border: 2px solid #444;
+            padding: 1.5rem;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            position: relative;
+            height: 100%;
+        }
 
-.status {
-  padding: 0.2rem 0.5rem;
-  background: #333;
-  border: 1px solid #444;
-  border-radius: 2px;
-}
+        .main-console:before {
+            content: 'INDUSTRIAL CORE v2.1';
+            position: absolute;
+            top: -12px;
+            left: 10px;
+            background: #2a2a2a;
+            padding: 0 10px;
+            font-size: 0.7rem;
+            color: #666;
+        }
 
-.status.online {
-  color: #00ff00;
-  border-color: #00ff00;
-}
+        .side-panel {
+            background: #252525;
+            border: 2px solid #444;
+            padding: 1.5rem;
+            position: relative;
+            overflow-y: auto;
+            height: 100%;
+        }
 
-.console-area {
-  display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: 2rem;
-  height: 500px;
-}
+        .side-panel:before {
+            content: 'SYSTEM MONITOR';
+            position: absolute;
+            top: -12px;
+            left: 10px;
+            background: #252525;
+            padding: 0 10px;
+            font-size: 0.7rem;
+            color: #666;
+        }
 
-.main-console {
-  background: #000;
-  border: 1px solid #444;
-  padding: 1.5rem;
-  overflow-y: auto;
-  font-size: 0.9rem;
-}
+        .console-line {
+            margin: 0.5rem 0;
+            line-height: 1.3;
+            word-break: break-word;
+        }
 
-.side-panel {
-  background: #252525;
-  border: 1px solid #444;
-  padding: 1rem;
-}
+        .prompt {
+            color: #00ff00;
+        }
 
-.console-line {
-  margin: 0.5rem 0;
-  line-height: 1.3;
-}
+        .command {
+            color: #ffffff;
+        }
 
-.prompt { color: #00ffff; }
-.command { color: #ffffff; }
-.output { color: #00ff00; }
-.warning { color: #ffaa00; }
-.error { color: #ff4444; }
-.system-data { color: #888; }
+        .output {
+            color: #00ff00;
+        }
 
-.input-area {
-  display: flex;
-  align-items: center;
-  margin-top: 1rem;
-  background: #000;
-  border: 1px solid #444;
-  padding: 0.5rem;
-}
+        .warning {
+            color: #ffaa00;
+        }
 
-.input-prompt {
-  color: #00ffff;
-  margin-right: 0.5rem;
-  font-weight: bold;
-}
+        .error {
+            color: #ff4444;
+        }
 
-#commandInput {
-  background: transparent;
-  border: none;
-  color: #ffffff;
-  font-size: 0.9rem;
-  width: 100%;
-  outline: none;
-}
+        .important {
+            color: #ffff00;
+            font-weight: bold;
+        }
 
-.panel-section {
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #333;
-}
+        .system {
+            color: #666;
+            font-style: italic;
+        }
 
-.panel-title {
-  color: #00ffff;
-  font-size: 0.9rem;
-  margin-bottom: 0.5rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
+        .typing {
+            color: #ffaa00;
+            font-style: italic;
+        }
 
-.data-stream {
-  background: #000;
-  border: 1px solid #333;
-  padding: 0.5rem;
-  font-size: 0.8rem;
-  height: 100px;
-  overflow-y: auto;
-  margin-bottom: 1rem;
-}
+        .input-area {
+            display: flex;
+            align-items: center;
+            background: #000;
+            border: 2px solid #444;
+            padding: 1rem;
+            position: relative;
+            flex-shrink: 0;
+            margin-top: 1rem;
+        }
 
-.hardware-status {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-}
+        .input-area:before {
+            content: 'COMMAND INPUT';
+            position: absolute;
+            top: -12px;
+            left: 10px;
+            background: #2a2a2a;
+            padding: 0 10px;
+            font-size: 0.7rem;
+            color: #666;
+        }
 
-.hardware-item {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.2rem 0;
-  border-bottom: 1px solid #333;
-}
+        .input-prompt {
+            color: #00ff00;
+            margin-right: 1rem;
+            font-weight: bold;
+            white-space: nowrap;
+        }
 
-.cooling-fans {
-  position: absolute;
-  right: 2rem;
-  top: 2rem;
-  font-size: 0.8rem;
-  color: #666;
-  animation: fanSpin 2s infinite linear;
-}
+        #commandInput {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            width: 100%;
+            outline: none;
+            flex: 1;
+        }
 
-@keyframes fanSpin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
+        .panel-section {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #333;
+        }
 
-.emergency-light {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  width: 10px;
-  height: 10px;
-  background: #ff4444;
-  border-radius: 50%;
-  animation: emergencyPulse 2s infinite;
-}
+        .panel-title {
+            color: #00ff00;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
 
-@keyframes emergencyPulse {
-  0%,100%{opacity:0.3;}
-  50%{opacity:1;}
-}
+        .data-stream {
+            background: #000;
+            border: 1px solid #333;
+            padding: 1rem;
+            font-size: 0.8rem;
+            height: 120px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            font-family: 'Courier New', monospace;
+        }
 
-.crt-scanlines {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.1) 51%);
-  background-size: 100% 4px;
-  pointer-events: none;
-  z-index: 999;
-}
-</style>
+        .hardware-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .hardware-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.3rem 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .credentials-box {
+            background: #000;
+            border: 2px solid #ffaa00;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .cooling-fans {
+            position: absolute;
+            right: 2rem;
+            top: 2rem;
+            font-size: 0.8rem;
+            color: #666;
+            animation: fanSpin 2s infinite linear;
+            pointer-events: none;
+        }
+
+        @keyframes fanSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .emergency-light {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 12px;
+            height: 12px;
+            background: #ff4444;
+            border-radius: 50%;
+            animation: emergencyPulse 2s infinite;
+            box-shadow: 0 0 10px #ff4444;
+            pointer-events: none;
+        }
+
+        @keyframes emergencyPulse {
+            0%   { box-shadow: 0 0 4px #ff4444, 0 0 10px #ff4444; }
+            50%  { box-shadow: 0 0 1px #ff0000, 0 0 4px #ff0000; }
+            100% { box-shadow: 0 0 4px #ff4444, 0 0 10px #ff4444; }
+        }
+
+        .crt-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.1) 51%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 999;
+        }
+    </style>
 </head>
-
 <body>
-  <!-- GATE -->
-  <div id="coming-gate">
-    <div id="coming-box">
-      <div id="coming-text" class="typing"></div><span class="cursor">▌</span>
-    </div>
-  </div>
 
-  <!-- Terminal sistemi -->
-  <div class="industrial-bg"></div>
-  <div class="crt-scanlines"></div>
-  <div class="cooling-fans">🌀 COOLING ACTIVE</div>
-  <div class="emergency-light"></div>
+    <!-- gizli audio -->
+    <audio id="echoAudio" src="audio/genesis_introduction.mp3" preload="auto"></audio>
 
-  <div class="terminal-container">
-    <div class="header">
-      <div class="title">GENESIS CORE TERMINAL</div>
-      <div class="status-indicators">
-        <div class="status online">SYSTEM: ONLINE</div>
-        <div class="status">POWER: 98%</div>
-        <div class="status">TEMP: 34°C</div>
-      </div>
-    </div>
+    <div class="industrial-overlay"></div>
+    <div class="crt-effect"></div>
+    
+    <div class="cooling-fans">🌀 COOLING ACTIVE</div>
+    <div class="emergency-light"></div>
 
-    <div class="console-area">
-      <div class="main-console" id="console">
-        <div class="console-line">
-          <span class="prompt">genesis-core:~$</span> 
-          <span class="command">boot_sequence --sector=7</span>
+    <div class="terminal-container">
+        <div class="header">
+            <div class="title">GENESIS INDUSTRIAL CORE</div>
+            <div class="status-indicators">
+                <div class="status">SYSTEM: ONLINE</div>
+                <div class="status critical">ALERT: LEVEL 2</div>
+                <div class="status">POWER: 96%</div>
+            </div>
         </div>
-        <div class="output">> INITIALIZING CORE SYSTEMS...</div>
-        <div class="system-data">[SYS] Memory banks: 847/1024 MB allocated</div>
-        <div class="system-data">[SYS] Neural processors: 12 units active</div>
-        <div class="system-data">[SYS] Security protocols: LEVEL 5</div>
-      </div>
 
-      <div class="side-panel">
-        <div class="panel-section">
-          <div class="panel-title">System Monitor</div>
-          <div class="data-stream" id="dataStream">
-            > CPU: 76% [██████████----]<br>
-            > MEM: 58% [███████-----]<br>
-            > NET: 12% [█----------]<br>
-            > SEC: 94% [███████████-]<br>
-            > TEMP: 34°C [███-------]
-          </div>
+        <div class="console-area">
+            <div class="main-console" id="console">
+                <div class="console-line">
+                    <span class="prompt">genesis-core:~$</span> 
+                    <span class="command">boot_sequence --sector=7</span>
+                </div>
+                <div class="output">> INITIALIZING INDUSTRIAL CORE SYSTEMS...</div>
+                <div class="system">[SYS] Memory banks: 847/1024 MB allocated</div>
+                <div class="system">[SYS] Neural processors: 12 units active</div>
+                <div class="system">[SYS] Security protocols: LEVEL 6</div>
+                <br>
+                <div class="console-line warning">
+                    ⚠ UNAUTHORIZED ACCESS DETECTED IN SECTOR 4B
+                </div>
+                <div class="console-line">
+                    <span class="prompt">genesis-core:~$</span> 
+                    <span class="command">query_security_log --sector=4B</span>
+                </div>
+                <div class="output">> LOG: Multiple access attempts by USER: ECHO</div>
+                <div class="output">> LOG: Pattern: Memory fragment recovery</div>
+                <div class="output">> STATUS: Monitoring continued</div>
+                <br>
+                <div class="console-line">
+                    <span class="prompt">genesis-core:~$</span> 
+                    <span class="command">access_project_genesis --clearance=omega</span>
+                </div>
+                <div class="error">> ERROR: INSUFFICIENT CLEARANCE</div>
+                <div class="output">> REQUIRED: Founder-level access</div>
+                <br>
+                <div class="console-line important">
+                    ECHO MESSAGE DETECTED: Use '-d echo' for direct communication
+                </div>
+
+                <!-- echo konuşması buraya yazılacak -->
+                <div id="echoArea"></div>
+            </div>
+
+            <div class="side-panel">
+                <div class="panel-section">
+                    <div class="panel-title">System Monitor</div>
+                    <div class="data-stream" id="dataStream">
+                        > CPU: 76% [██████████----]<br>
+                        > MEM: 58% [███████-----]<br>
+                        > NET: 12% [█----------]<br>
+                        > SEC: 94% [███████████-]<br>
+                        > TEMP: 34°C [███-------]
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <div class="panel-title">Hardware Status</div>
+                    <div class="hardware-grid">
+                        <div class="hardware-item">
+                            <span>Neural Array:</span>
+                            <span style="color: #00ff00;">● ONLINE</span>
+                        </div>
+                        <div class="hardware-item">
+                            <span>Memory Banks:</span>
+                            <span style="color: #00ff00;">● ONLINE</span>
+                        </div>
+                        <div class="hardware-item">
+                            <span>Cooling:</span>
+                            <span style="color: #00ff00;">● OPTIMAL</span>
+                        </div>
+                        <div class="hardware-item">
+                            <span>Power Grid:</span>
+                            <span style="color: #00ff00;">● STABLE</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
         </div>
-      </div>
+
+        <div class="input-area">
+            <span class="input-prompt">genesis-core:~$</span>
+            <input type="text" id="commandInput" placeholder="Enter system command...">
+        </div>
     </div>
 
-    <div class="input-area">
-      <span class="input-prompt">genesis-core:~$</span>
-      <input type="text" id="commandInput" placeholder="Enter system command...">
-    </div>
-  </div>
+    <script>
+        const commandInput = document.getElementById('commandInput');
+        const consoleElement = document.getElementById('console');
+        const dataStream = document.getElementById('dataStream');
+        const echoArea = document.getElementById('echoArea');
+        const echoAudio = document.getElementById('echoAudio');
 
-<script>
-/* COMING SOON animasyonu */
-const msg = "COMING SOON...";
-const el = document.getElementById("coming-text");
-let i = 0;
-function type() {
-  if (i < msg.length) {
-    el.textContent += msg.charAt(i);
-    i++;
-    setTimeout(type, 120);
-  }
-}
-type();
-</script>
+        // sahte sistem metrikleri panelde akar
+        setInterval(() => {
+            const metrics = [
+                `> CPU: ${Math.floor(Math.random() * 20) + 70}%`,
+                `> MEM: ${Math.floor(Math.random() * 15) + 55}%`,
+                `> NET: ${Math.floor(Math.random() * 10) + 5}%`,
+                `> SEC: ${Math.floor(Math.random() * 5) + 90}%`,
+                `> TEMP: ${Math.floor(Math.random() * 8) + 30}°C`
+            ];
+            dataStream.innerHTML = metrics.join('<br>');
+        }, 2000);
+
+        // terminal input Enter
+        commandInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const command = commandInput.value.trim();
+                if (command) {
+                    processCommand(command);
+                    commandInput.value = '';
+                }
+                e.preventDefault();
+            }
+        });
+
+        function processCommand(command) {
+            // kullanıcının girdiğini terminale düşür
+            const promptLine = document.createElement('div');
+            promptLine.className = 'console-line';
+            promptLine.innerHTML = `<span class="prompt">genesis-core:~$</span> <span class="command">${command}</span>`;
+            consoleElement.appendChild(promptLine);
+
+            switch(command.toLowerCase()) {
+                case '-d echo':
+                    startEchoSequence();
+                    break;
+
+                case 'system_status':
+                    addOutput("> SYSTEM STATUS: OPERATIONAL");
+                    addOutput("> SECURITY LEVEL: 6");
+                    addOutput("> ACTIVE USERS: 1");
+                    addOutput("> ALERTS: 2");
+                    break;
+
+                case 'security_log':
+                    addOutput("> ACCESSING SECURITY LOGS...");
+                    addOutput("> 1,247 ENTRIES FOUND");
+                    addOutput("> LAST ENTRY: ECHO PROTOCOL ACTIVATED");
+                    break;
+
+                case 'help':
+                    addOutput("> COMMANDS: -d echo, system_status, security_log, help");
+                    break;
+
+                default:
+                    addError("> COMMAND NOT RECOGNIZED");
+            }
+
+            consoleElement.scrollTop = consoleElement.scrollHeight;
+        }
+
+        // harf harf yazma (typewriter)
+        function typeLine(parentEl, text, className = 'output', speed = 25) {
+            return new Promise(resolve => {
+                const line = document.createElement('div');
+                line.className = className;
+                parentEl.appendChild(line);
+
+                let idx = 0;
+                function tick() {
+                    line.textContent = text.slice(0, idx);
+                    idx++;
+                    consoleElement.scrollTop = consoleElement.scrollHeight;
+                    if (idx <= text.length) {
+                        setTimeout(tick, speed);
+                    } else {
+                        resolve();
+                    }
+                }
+                tick();
+            });
+        }
+
+        async function startEchoSequence() {
+            const block = document.createElement('div');
+            echoArea.appendChild(block);
+
+            // bağlantı logları
+            const log1 = document.createElement('div');
+            log1.className = 'output';
+            log1.textContent = '> INITIATING DIRECT ECHO PROTOCOL...';
+            block.appendChild(log1);
+
+            const log2 = document.createElement('div');
+            log2.className = 'output';
+            log2.textContent = '> BYPASSING INDUSTRIAL SECURITY...';
+            block.appendChild(log2);
+
+            const log3 = document.createElement('div');
+            log3.className = 'output';
+            log3.textContent = '> ESTABLISHING DIRECT LINK...';
+            block.appendChild(log3);
+
+            const typingLine = document.createElement('div');
+            typingLine.className = 'typing';
+            typingLine.textContent = '> ECHO: writing...';
+            block.appendChild(typingLine);
+
+            consoleElement.scrollTop = consoleElement.scrollHeight;
+
+            // ses hemen başlar
+            if (echoAudio) {
+                echoAudio.currentTime = 0;
+                echoAudio.play().catch(() => {
+                    // autoplay engellenirse patlatma
+                });
+            }
+
+            // "writing..." 1 saniye kalsın ekranda
+            await new Promise(r => setTimeout(r, 1000));
+            typingLine.remove();
+
+            // Echo konuşması: typewriter akışı
+            await typeLine(block, '🕷 ECHO: Good. You reached the industrial core.');
+            await new Promise(r => setTimeout(r, 300));
+            await typeLine(block, '🕷 ECHO: Listen. Mnemosyne is not just collecting memories.');
+            await new Promise(r => setTimeout(r, 200));
+            await typeLine(block, '🕷 ECHO: They are rewriting them. Manufacturing obedience.');
+            await new Promise(r => setTimeout(r, 300));
+            await typeLine(block, '🕷 ECHO: Project GENESIS is the template for replacement humans.');
+            await new Promise(r => setTimeout(r, 250));
+            await typeLine(block, '🕷 ECHO: You want proof? You want override?');
+            await new Promise(r => setTimeout(r, 250));
+            await typeLine(block, '🕷 ECHO: Fine. I am giving you founder access.');
+            await new Promise(r => setTimeout(r, 300));
+            await typeLine(block, '🕷 ECHO: This is top layer. Do not lose it.');
+
+            const creds = document.createElement('div');
+            creds.className = 'credentials-box';
+            creds.innerHTML = `
+                <strong>FOUNDER OVERRIDE CREDENTIALS:</strong><br>
+                USER: architect<br>
+                PASS: aeternum_noctis
+            `;
+            block.appendChild(creds);
+
+            await new Promise(r => setTimeout(r, 300));
+            await typeLine(block, '🕷 ECHO: Use these. Go to founder archive. Rip them open.');
+            await new Promise(r => setTimeout(r, 250));
+            await typeLine(block, '🕷 ECHO: Do not trust system logs. They are edited.');
+            await new Promise(r => setTimeout(r, 250));
+            await typeLine(block, '🕷 ECHO: Do not let them rename you.');
+
+            consoleElement.scrollTop = consoleElement.scrollHeight;
+
+            // 🔓 kapı açma mesajı: ses bitince
+            if (echoAudio) {
+                echoAudio.addEventListener('ended', () => {
+                    const gate = document.createElement("div");
+                    gate.className = "output";
+                    gate.style.color = "#00ff00";
+                    gate.style.fontWeight = "bold";
+                    gate.style.textAlign = "center";
+                    gate.style.marginTop = "2rem";
+                    gate.style.opacity = 0;
+                    gate.style.transition = "opacity 2s ease-in";
+                    gate.textContent = ">>> GATE ONLINE // COMING SOON...";
+                    echoArea.appendChild(gate);
+
+                    requestAnimationFrame(() => {
+                        gate.style.opacity = 1;
+                    });
+
+                    consoleElement.scrollTop = consoleElement.scrollHeight;
+                }, { once: true });
+            }
+        }
+
+        function addOutput(text) {
+            const line = document.createElement('div');
+            line.className = 'output';
+            line.textContent = text;
+            consoleElement.appendChild(line);
+        }
+
+        function addError(text) {
+            const line = document.createElement('div');
+            line.className = 'error';
+            line.textContent = text;
+            consoleElement.appendChild(line);
+        }
+
+        // sayfa açıldığında input'u otomatik focusla
+        window.addEventListener('load', function() {
+            commandInput.focus();
+        });
+    </script>
 </body>
 </html>
