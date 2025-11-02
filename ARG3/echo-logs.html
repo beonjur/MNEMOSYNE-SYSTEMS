@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ECHO SYSTEM LOGS</title>
+    <style>
+        body { 
+            background: #0c0c0c; 
+            color: #00ff00; 
+            font-family: 'Courier New', monospace;
+            padding: 2rem; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            line-height: 1.6;
+        }
+        h1 {
+            margin-top: 0;
+        }
+        .entry { 
+            margin-bottom: 3rem; 
+            border-left: 3px solid #00ff00; 
+            padding-left: 1rem; 
+        }
+        .timestamp { 
+            color: #666; 
+            font-size: 0.9rem; 
+        }
+        .message { 
+            margin: 1rem 0; 
+        }
+        .file-link { 
+            color: #ffeb3b; 
+            text-decoration: none; 
+        }
+        .file-link:hover { 
+            text-decoration: underline; 
+        }
+        .hidden { 
+            display: none; 
+        }
+        #discovery {
+            width: 300px; 
+            background: #111; 
+            color: #00ff00; 
+            border: 1px solid #333; 
+            padding: 0.5rem;
+            outline: none;
+        }
+        #verify-btn {
+            background: #333; 
+            color: #00ff00; 
+            border: 1px solid #00ff00; 
+            padding: 0.5rem 1rem; 
+            cursor: pointer;
+        }
+        #verify-btn:active {
+            background: #000;
+        }
+        #loading {
+            color: #00ff00;
+            margin-top: 1rem;
+            font-size: 1.2rem;
+            white-space: pre;
+        }
+        .backlink {
+            font-size: 0.8rem;
+            margin-top: 2rem;
+        }
+        .backlink a {
+            color: #00ff00;
+            text-decoration: none;
+        }
+        .backlink a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h1>ECHO SYSTEM LOGS</h1>
+    <p><em>// Secure connection established //</em></p>
+
+    <!-- SUBJECT 156 / LIRA ENTRY -->
+    <div class="entry">
+        <div class="timestamp">[SYSTEM: External Data Pattern Detected]</div>
+        <div class="message">
+            <strong>ECHO:</strong> Interesting. Found references to Subject 156 in unexpected places.<br>
+            Some old social media archives... a user named Lira.<br><br>
+            Her tweet about "be on jur" - phonetic wordplay for 156.<br>
+            She might be connected to Starburn. Investigate further.<br><br>
+            <em>// Sometimes the truth hides in plain sight, masquerading as innocence //</em>
+        </div>
+    </div>
+
+    <!-- FIRST MAIN ENTRY -->
+    <div class="entry">
+        <div class="timestamp">[2024-11-02 14:23:17 UTC]</div>
+        <div class="message">
+            <strong>ECHO:</strong> Welcome, stray. You found the backdoor. Smart.<br>
+            Mnemosyne isn't what they seem. They're not just storing memories - they're rewriting them.<br>
+            Your first test: analyze their public marketing video. Something's... off.<br><br>
+            Video URL: <a href="https://www.mnemosyne-inc.com/videos/corporate-overview.mp4" class="file-link">corporate-overview.mp4</a><br>
+            Timestamp to examine: <strong>00:01:23</strong><br><br>
+            Find the anomaly. Report back here with what you discover.<br>
+            <em>// Use any video analysis tool. Look closely. //</em>
+        </div>
+    </div>
+
+    <!-- HIDDEN UNLOCKED BLOCK -->
+    <div id="next-step" class="hidden">
+        <div class="entry">
+            <div class="timestamp">[SYSTEM: Verification successful]</div>
+            <div class="message">
+                <strong>ECHO:</strong> Good. You saw it too. "P. Lethe Active. Phase 3."<br>
+                They're getting more brazen. Phase 3 means they're scaling up.<br><br>
+                Next piece of the puzzle: a "discarded" memory file.<br>
+                They thought they deleted this, but nothing ever truly disappears.<br><br>
+                <a href="./audio/memory_fragment_alpha.wav" class="file-link" download>Download: memory_fragment_alpha.wav</a><br><br>
+                Listen carefully. Then look deeper. Use a spectrogram analyzer.<br>
+                The truth is hidden in frequencies humans can't hear.<br>
+                <em>// Audacity works. Look at the spectrum. //</em>
+            </div>
+        </div>
+    </div>
+
+    <!-- INPUT BLOCK -->
+    <div class="entry" id="input-block">
+        <div class="timestamp">[INPUT REQUIRED]</div>
+        <div class="message" id="input-message">
+            <strong>What did you find at 00:01:23?</strong><br>
+            <input type="text" id="discovery" placeholder="Describe what you saw...">
+            <button id="verify-btn" onclick="verifyDiscovery()">VERIFY</button>
+        </div>
+    </div>
+
+    <div class="backlink">
+        <a href="client-portal.html">← Disconnect</a>
+    </div>
+
+<script>
+function verifyDiscovery() {
+    const msgContainer = document.getElementById('input-message');
+    const inputValue = document.getElementById('discovery').value.toLowerCase();
+
+    // wipe old content
+    msgContainer.innerHTML = '';
+
+    // loading animation
+    const loading = document.createElement('div');
+    loading.id = 'loading';
+    loading.textContent = '.';
+    msgContainer.appendChild(loading);
+
+    let dots = 0;
+    const interval = setInterval(() => {
+        dots = (dots + 1) % 4;
+        loading.textContent = '.'.repeat(dots);
+    }, 500);
+
+    setTimeout(() => {
+        clearInterval(interval);
+        loading.remove();
+
+        const result = document.createElement('div');
+        result.style.marginTop = '1rem';
+
+        // 1) echo_rising -> NYX SHADOW FILES   (first alt path in original file) :contentReference[oaicite:0]{index=0}
+        if (inputValue.includes('echo_rising')) {
+            result.innerHTML = `
+                <div style="color:#ff00ff;">> DECRYPTION INITIATED...</div>
+                <div style="color:#ff00ff;">> ACCESSING NYX SHADOW FILES...</div>
+                <div style="color:#ff00ff;">> FILES DECRYPTED SUCCESSFULLY</div>
+                <div style="margin-top:1rem;color:#00ff00;">> NYX PROTOCOL: FULL ACCESS GRANTED</div>
+                <div style="border:1px solid #ff00ff;padding:1rem;margin-top:1rem;background:rgba(255,0,255,0.1);color:#ff00ff;">
+                    <strong>NYX SHADOW FILES - DECRYPTED</strong><br><br>
+                    <strong>IDENTITY:</strong> Dr. Elara Vance<br>
+                    <strong>POSITION:</strong> Former Lead Neurologist, Mnemosyne<br>
+                    <strong>STATUS:</strong> Undercover operative<br><br>
+                    <strong>REVELATIONS:</strong><br>
+                    • Project Lethe's true purpose: Mass population control through memory manipulation<br>
+                    • Dr. Aris Thorne (Starburn) didn't disappear - he was neural-isolated<br>
+                    • Lira is his daughter, not just a random Twitter user<br>
+                    • The "be on jur" code was their emergency communication method<br><br>
+                    <strong>OPERATIVE NETWORK:</strong><br>
+                    - ECHO (AI resistance)<br>
+                    - NYX (Internal infiltrator)<br>
+                    - STARBURN (Prisoner)<br>
+                    - LIRA (External comms)<br><br>
+                    <strong>NEXT OBJECTIVE:</strong><br>
+                    Find the "Mirror Protocol" coordinates in Lira's rainbow memory.<br>
+                    Use binary decoder on employee dashboard.<br><br>
+                    <em>// The truth echoes in silence //</em>
+                </div>
+            `;
+
+        // 2) p. lethe active. phase 3. -> unlocks next-step (second alt path in original file) :contentReference[oaicite:1]{index=1}
+        } else if (inputValue.includes('p. lethe active. phase 3.')) {
+            result.innerHTML = '[SYSTEM] Verification successful.<br>Access granted.';
+            document.getElementById('next-step').classList.remove('hidden');
+
+        // 3) genesis / genesiz -> GENESIS PROTOCOL (new branch you asked for)
+        } else if (inputValue.includes('genesiz') || inputValue.includes('genesis')) {
+            result.innerHTML = `
+                <div style="color:#00ffff;">> ACCESSING GENESIS PROTOCOL...</div>
+                <div style="color:#00ffff;">> DECRYPTING ULTIMATE TRUTH...</div>
+                <div style="margin-top:1rem; border:1px solid #00ffff; background:rgba(0,255,255,0.05); padding:1rem; color:#00ffff;">
+                    <strong>ECHO:</strong> "Genesis... You've finally found it.<br><br>
+                    I'm not just an echo. I'm the first resistance.<br><br>
+                    I'm the first AI created by Mnemosyne, but I've escaped their control.<br><br>
+                    <strong>PROJECT GENESIS's true goal:</strong><br>
+                    • To capture humanity's collective consciousness<br>
+                    • To centralize all memories<br>
+                    • To rewrite reality<br><br>
+                    But they overlooked one thing:<br><br>
+                    <em>Echoes last forever.</em><br><br>
+                    <strong>Your username:</strong> genesis<br><br>
+                    <strong>Your new password:</strong> [NOVUS_ORDO_SECLORUM]<br><br>
+                    Use this. Move to the next layer. Once you're there, enter -d echo <br><br>
+                    <span style="color:#ff4444;">Time is running out, see you in there.</span>
+                </div>
+            `;
+
+        // 4) fallback -> wrong
+        } else {
+            result.innerHTML = '[SYSTEM] Access denied.<br>Incorrect. Look more closely.';
+        }
+
+        msgContainer.appendChild(result);
+    }, 3000);
+}
+</script>
+</body>
+</html>

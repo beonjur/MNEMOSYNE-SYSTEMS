@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mnemosyne // BLACK VAULT / LEVEL 6</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 20% 20%, rgba(154,0,230,0.15) 0%, rgba(0,0,0,0) 70%),
+                radial-gradient(circle at 80% 70%, rgba(255,0,0,0.12) 0%, rgba(0,0,0,0) 60%),
+                radial-gradient(circle at 20% 20%, #1a1a1a 0%, #000 60%);
+            color: #f5f5f5;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", Roboto, sans-serif;
+            min-height: 100vh;
+            display: grid;
+            place-items: start center;
+            padding: 2rem 1rem 4rem;
+        }
+
+        .shell {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            gap: 2rem;
+        }
+
+        /* top bar (uyumlu: nyx-files / subject-portal / employee-dashboard) */
+        .topbar {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            row-gap: 0.75rem;
+        }
+
+        .id-block {
+            font-size: 0.8rem;
+            line-height: 1.4;
+            color: #fff;
+            letter-spacing: 0.08em;
+            font-weight: 500;
+        }
+        .id-block span {
+            display: block;
+            color: #ff8aff;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .status-block {
+            text-align: right;
+            font-family: "Courier New", monospace;
+            font-size: 0.7rem;
+            line-height: 1.4;
+            color: #ff8aff;
+        }
+        .status-block .tier {
+            color: #fff;
+        }
+        .status-block .active {
+            color: #ff6b6b;
+        }
+
+        /* access message */
+        .access-card {
+            background: rgba(0,0,0,0.5);
+            border-radius: 12px;
+            border: 1px solid rgba(255,0,255,0.4);
+            box-shadow:
+                0 30px 80px rgba(255,0,255,0.18),
+                0 0 60px rgba(255,0,255,0.2) inset,
+                0 0 120px rgba(255,0,255,0.25);
+            padding: 1.5rem 1.5rem 1.25rem;
+            text-align: center;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .access-card h1 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #fff;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.5rem;
+        }
+
+        .access-card .subline {
+            font-family: "Courier New", monospace;
+            font-size: 0.75rem;
+            color: #ff6b6b;
+            text-shadow: 0 0 10px rgba(255,0,0,0.6);
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .access-desc {
+            color: #9b9b9b;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+        .access-desc strong {
+            color: #fff;
+        }
+
+        /* vault grid for items */
+        .vault-grid {
+            display: grid;
+            grid-template-columns: minmax(0,1fr);
+            gap: 2rem;
+        }
+
+        @media(min-width: 900px){
+            .vault-grid {
+                grid-template-columns: repeat(3,minmax(0,1fr));
+            }
+        }
+
+        .vault-item {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+            padding: 1.5rem 1.5rem 1.25rem;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .vault-item.urgent {
+            border-color: rgba(255,0,0,0.4);
+            box-shadow:
+                0 30px 80px rgba(255,0,0,0.18),
+                0 0 40px rgba(255,0,0,0.3) inset;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%,100% { box-shadow: 0 30px 80px rgba(255,0,0,0.18),0 0 40px rgba(255,0,0,0.3) inset; }
+            50%     { box-shadow: 0 30px 80px rgba(255,0,0,0.28),0 0 60px rgba(255,0,0,0.4) inset; }
+        }
+
+        .item-title {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            align-items: baseline;
+        }
+
+        .badge-red {
+            background: rgba(255,0,0,0.07);
+            border: 1px solid rgba(255,0,0,0.4);
+            color: #ff6b6b;
+            font-family: "Courier New", monospace;
+            font-size: 0.65rem;
+            line-height: 1.2;
+            border-radius: 4px;
+            padding: .2rem .4rem;
+        }
+
+        .badge-yellow {
+            background: rgba(255,204,0,0.07);
+            border: 1px solid rgba(255,204,0,0.4);
+            color: #ffec8a;
+            font-family: "Courier New", monospace;
+            font-size: 0.65rem;
+            line-height: 1.2;
+            border-radius: 4px;
+            padding: .2rem .4rem;
+        }
+
+        .badge-pink {
+            background: rgba(255,0,255,0.07);
+            border: 1px solid rgba(255,0,255,0.4);
+            color: #ff8aff;
+            font-family: "Courier New", monospace;
+            font-size: 0.65rem;
+            line-height: 1.2;
+            border-radius: 4px;
+            padding: .2rem .4rem;
+        }
+
+        .vault-text {
+            color: #9b9b9b;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+        .vault-text p {
+            margin-bottom: 0.5rem;
+        }
+        .vault-text strong {
+            color: #fff;
+        }
+
+        .encrypted-block {
+            background: rgba(255,204,0,0.07);
+            border: 1px solid rgba(255,204,0,0.4);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: "Courier New", monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            color: #ffec8a;
+            margin: 1rem 0;
+        }
+
+        .encrypted-block.red {
+            background: rgba(255,0,0,0.07);
+            border: 1px solid rgba(255,0,0,0.4);
+            color: #ff6b6b;
+            text-shadow: 0 0 8px rgba(255,0,0,0.6);
+        }
+
+        /* terminal area */
+        .terminal-card {
+            background: rgba(0,0,0,0.5);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.07);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+            padding: 1.5rem 1.5rem 1.25rem;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: #ccc;
+        }
+
+        .terminal-head {
+            font-family: "Courier New", monospace;
+            font-size: 0.75rem;
+            color: #ff6b6b;
+            text-shadow: 0 0 10px rgba(255,0,0,0.6);
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+
+        .terminal-window {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,0,255,0.4);
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow:
+                0 20px 60px rgba(255,0,255,0.18),
+                0 0 40px rgba(255,0,255,0.2) inset;
+            margin-bottom: 1rem;
+            max-height: 180px;
+            overflow-y: auto;
+            font-family: "Courier New", monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            color: #ff8aff;
+        }
+
+        .terminal-row-hint {
+            color: #666;
+            font-size: 0.7rem;
+            font-family: "Courier New", monospace;
+            margin-bottom: 0.75rem;
+        }
+
+        .terminal-input-row {
+            display: flex;
+            align-items: baseline;
+            gap: .5rem;
+            font-family: "Courier New", monospace;
+            font-size: 0.75rem;
+            line-height: 1.4;
+            color: #ff8aff;
+        }
+
+        .prompt {
+            color: #ff8aff;
+            text-shadow: 0 0 8px rgba(255,0,255,0.6);
+        }
+
+        #hackInput {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-family: "Courier New", monospace;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            flex: 1;
+        }
+
+        /* revealed "truth" block */
+        .reveal-card {
+            display: none;
+            background: rgba(0,0,0,0.5);
+            border-radius: 12px;
+            border: 1px solid rgba(255,0,255,0.4);
+            box-shadow:
+                0 30px 80px rgba(255,0,255,0.18),
+                0 0 60px rgba(255,0,255,0.2) inset,
+                0 0 120px rgba(255,0,255,0.25);
+            padding: 1.5rem 1.5rem 1.25rem;
+            color: #ccc;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .reveal-card h2 {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.03em;
+        }
+
+        .reveal-card p {
+            margin-bottom: 0.75rem;
+        }
+
+        .reveal-card strong {
+            color: #fff;
+        }
+
+        .backlink {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #9AE6B4;
+            margin-top: .5rem;
+        }
+        .backlink a {
+            color: #9AE6B4;
+            text-decoration: none;
+        }
+        .backlink a:hover {
+            text-decoration: underline;
+        }
+
+        /* flicker effect like nyx-files */
+        @keyframes flickerCard {
+            0%,100% { box-shadow: 0 0 0 rgba(255,0,0,0); }
+            50% { box-shadow: 0 0 20px rgba(255,0,0,0.4); }
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+
+    <!-- HEADER BAR -->
+    <div class="topbar">
+        <div class="id-block">
+            BLACK VAULT INTERFACE<br>
+            <span>LEVEL 6 CLEARANCE / BLACK HACK PROTOCOL</span>
+        </div>
+
+        <div class="status-block">
+            <div>USER: BHCK</div>
+            <div>ACCESS TIER: <span class="tier">LEVEL 6</span></div>
+            <div>STATUS: <span class="active">ACTIVE / WATCHED</span></div>
+            <div>TRACE RISK: CRITICAL</div>
+        </div>
+    </div>
+
+    <!-- INTRO / ACCESS MESSAGE -->
+    <div class="access-card">
+        <h1>BLACK HACK ACCESS GRANTED</h1>
+        <div class="subline">"Welcome to the deepest layer. Echo doesn't get this far."</div>
+        <div class="access-desc">
+            You have reached Mnemosyne's sealed core stack.
+            This vault predates Lethe rollout.
+            Within these nodes are operational briefs, kill lists,
+            and pre-trigger states for Project <strong>NEMESIS</strong>.
+        </div>
+    </div>
+
+    <!-- VAULT ITEMS -->
+    <div class="vault-grid">
+
+        <!-- ITEM 1 -->
+        <div class="vault-item urgent">
+            <div class="item-title">
+                <span>🔓 PROJECT NEMESIS</span>
+                <span class="badge-red">LIVE</span>
+            </div>
+            <div class="vault-text">
+                <p><strong>Objective:</strong> Global neural restructuring.</p>
+                <p><strong>Relation to Project Lethe:</strong> Lethe was just deployment testing at city scale.</p>
+                <p><strong>Status:</strong> Preparation complete / waiting exec greenlight.</p>
+
+                <div class="encrypted-block red">
+                    NEMESIS OBJECTIVE: Global overwrite<br>
+                    PHASE: Ready<br>
+                    ACTIVATION: Pending executive order<br>
+                    TARGET: 97% of human population
+                </div>
+
+                <p><em>"They're not just altering memories... they're rewriting humanity."</em></p>
+            </div>
+        </div>
+
+        <!-- ITEM 2 -->
+        <div class="vault-item">
+            <div class="item-title">
+                <span>📡 EXTERNAL COMMUNICATIONS</span>
+                <span class="badge-yellow">INTERCEPTED</span>
+            </div>
+            <div class="vault-text">
+                <p><strong>Source:</strong> Shadow Network uplink.</p>
+                <p><strong>Flag:</strong> Starburn extraction operation planned.</p>
+                <div class="encrypted-block">
+                    FROM: Shadow Network<br>
+                    TO: All operatives<br>
+                    MESSAGE: Starburn extraction planned<br>
+                    DATE: 2024-11-15<br>
+                    CODE: mirror_protocol_alpha
+                </div>
+                <p><em>They have an exfil plan. That means Starburn is still alive.</em></p>
+            </div>
+        </div>
+
+        <!-- ITEM 3 -->
+        <div class="vault-item">
+            <div class="item-title">
+                <span>🎯 TARGET LIST</span>
+                <span class="badge-pink">PRIORITY</span>
+            </div>
+            <div class="vault-text">
+                <p><strong>High Priority:</strong></p>
+                <div class="encrypted-block red">
+                    - Dr. Aris Thorne (Starburn)<br>
+                    - Dr. Elara Vance (Nyx)<br>
+                    - Lira Thorne (Comms)<br>
+                    - Echo AI (Resistance kernel)
+                </div>
+                <p><em>"They know too much. Silence them permanently."</em></p>
+                <p>
+                    If any of these are neutralized, Nemesis can launch without organized resistance.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TERMINAL -->
+    <div class="terminal-card">
+        <div class="terminal-head">
+            <div>BLACK HACK TERMINAL v3.1</div>
+            <div>// DEEP SYSTEM ACCESS</div>
+        </div>
+
+        <div class="terminal-row-hint">
+            Enter the correct decryption key to unlock final briefing.
+            Hint: The key was whispered in the mirror.
+        </div>
+
+        <div class="terminal-window" id="hackOutput">
+            <div>&gt; Black Hack Terminal initialized...</div>
+            <div>&gt; Accessing core systems...</div>
+            <div>&gt; Enter decryption key for full access...</div>
+        </div>
+
+        <div class="terminal-input-row">
+            <span class="prompt">bhck@core:~$</span>
+            <input type="text" id="hackInput" placeholder="Enter decryption key...">
+        </div>
+    </div>
+
+    <!-- REVEALED TRUTH -->
+    <div id="hiddenContent" class="reveal-card">
+        <h2>🚨 ULTIMATE REVELATION UNLOCKED</h2>
+        <p><strong>THE TRUTH ABOUT MNEMOSYNE:</strong></p>
+        <p>Mnemosyne isn't a company — it's a global behavioral architecture project.</p>
+        <p>Project Nemesis will use memory alteration to generate obedience at scale.</p>
+        <p>Starburn discovered this and built the resistance network.</p>
+
+        <p><strong>FINAL OBJECTIVE:</strong></p>
+        <p>Locate the "Genesis Server" — central command of all neural edits.</p>
+        <p>Location is hidden in the <em>employee dashboard</em> binary pattern and
+        the rainbow sequence in Subject #156's memory layer.</p>
+
+        <p><em>// The end is just another beginning //</em></p>
+    </div>
+
+    <div class="backlink">
+        <a href="client-portal.html">← Cut Link & Return</a>
+    </div>
+</div>
+
+<script>
+    const hackInput = document.getElementById('hackInput');
+    const hackOutput = document.getElementById('hackOutput');
+    const hiddenContent = document.getElementById('hiddenContent');
+
+    function appendLine(text, color) {
+        const line = document.createElement('div');
+        line.textContent = text;
+        if (color) {
+            line.style.color = color;
+        }
+        hackOutput.appendChild(line);
+        hackOutput.scrollTop = hackOutput.scrollHeight;
+    }
+
+    function processHackCommand(command) {
+        appendLine(`> bhck@core:~$ ${command}`);
+
+        if (command.toLowerCase() === 'shadow_whisper') {
+            appendLine('> DECRYPTION SUCCESSFUL...', '#9AE6B4');
+            appendLine('> ACCESSING ULTIMATE FILES...', '#9AE6B4');
+            appendLine('> CORE SYSTEMS BREACHED', '#9AE6B4');
+
+            hiddenContent.style.display = 'block';
+
+            appendLine('> ULTIMATE TRUTH REVEALED', '#ff8aff');
+        } else if (command) {
+            appendLine('> ERROR: Invalid decryption key', '#ff6b6b');
+            appendLine('> Hint: The key is in the mirror memory', '#666');
+        }
+    }
+
+    hackInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            const cmd = hackInput.value.trim();
+            processHackCommand(cmd);
+            hackInput.value = '';
+        }
+    });
+
+    hackInput.focus();
+
+    // subtle alive flicker on urgent cards, like surveillance
+    setInterval(() => {
+        const cards = document.querySelectorAll('.vault-item.urgent');
+        const pick = cards[Math.floor(Math.random() * cards.length)];
+        pick.style.animation = 'flickerCard 1s';
+        setTimeout(() => {
+            pick.style.animation = '';
+        }, 1000);
+    }, 6000);
+</script>
+
+</body>
+</html>

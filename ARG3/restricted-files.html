@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mnemosyne // NYX Black Vault</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 20% 20%, rgba(154,0,230,0.15) 0%, rgba(0,0,0,0) 70%),
+                radial-gradient(circle at 80% 70%, rgba(255,0,0,0.12) 0%, rgba(0,0,0,0) 60%),
+                radial-gradient(circle at 20% 20%, #1a1a1a 0%, #000 60%);
+            color: #f5f5f5;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", Roboto, sans-serif;
+            min-height: 100vh;
+            display: grid;
+            place-items: start center;
+            padding: 2rem 1rem 4rem;
+        }
+
+        .shell {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            gap: 2rem;
+        }
+
+        /* top bar (uyum: employee-dashboard / subject-portal) */
+        .topbar {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            row-gap: 0.75rem;
+        }
+
+        .id-block {
+            font-size: 0.8rem;
+            line-height: 1.4;
+            color: #fff;
+            letter-spacing: 0.08em;
+            font-weight: 500;
+        }
+        .id-block span {
+            display: block;
+            color: #ff8aff;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .status-block {
+            text-align: right;
+            font-family: "Courier New", monospace;
+            font-size: 0.7rem;
+            line-height: 1.4;
+            color: #ff8aff;
+        }
+        .status-block .active {
+            color: #ff6b6b;
+        }
+        .status-block .tier {
+            color: #fff;
+        }
+
+        /* vault alert / header info */
+        .vault-alert {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,0,0,0.4);
+            border-radius: 12px;
+            box-shadow: 0 30px 80px rgba(255,0,0,0.18), 0 0 60px rgba(255,0,0,0.2) inset;
+            padding: 1.5rem 1.5rem 1.25rem;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .vault-headline {
+            font-family: "Courier New", monospace;
+            font-size: 0.75rem;
+            color: #ff6b6b;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            align-items: baseline;
+            margin-bottom: .75rem;
+            text-shadow: 0 0 12px rgba(255,0,0,0.5);
+        }
+
+        .vault-headline .tag {
+            font-size: 0.65rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            border: 1px solid rgba(255,0,0,0.4);
+            color: #ff6b6b;
+            background: rgba(255,0,0,0.07);
+        }
+
+        .vault-body {
+            color: #ccc;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .vault-body strong {
+            color: #fff;
+        }
+
+        /* files grid */
+        .files-grid {
+            display: grid;
+            grid-template-columns: minmax(0,1fr);
+            gap: 2rem;
+        }
+
+        @media(min-width: 900px){
+            .files-grid {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+            }
+        }
+
+        .file-card {
+            position: relative;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+            padding: 1.5rem 1.5rem 1.25rem;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .file-card.urgent {
+            border-color: rgba(255,0,0,0.4);
+            box-shadow: 0 30px 80px rgba(255,0,0,0.18), 0 0 40px rgba(255,0,0,0.3) inset;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%,100% { box-shadow: 0 30px 80px rgba(255,0,0,0.18),0 0 40px rgba(255,0,0,0.3) inset; }
+            50%     { box-shadow: 0 30px 80px rgba(255,0,0,0.28),0 0 60px rgba(255,0,0,0.4) inset; }
+        }
+
+        .file-title {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            align-items: baseline;
+        }
+
+        .file-badge-red {
+            background: rgba(255,0,0,0.07);
+            border: 1px solid rgba(255,0,0,0.4);
+            color: #ff6b6b;
+            font-family: "Courier New", monospace;
+            font-size: 0.65rem;
+            border-radius: 4px;
+            padding: .2rem .4rem;
+        }
+
+        .file-badge-yellow {
+            background: rgba(255,204,0,0.07);
+            border: 1px solid rgba(255,204,0,0.4);
+            color: #ffec8a;
+            font-family: "Courier New", monospace;
+            font-size: 0.65rem;
+            border-radius: 4px;
+            padding: .2rem .4rem;
+        }
+
+        .file-badge-pink {
+            background: rgba(255,0,255,0.07);
+            border: 1px solid rgba(255,0,255,0.4);
+            color: #ff8aff;
+            font-family: "Courier New", monospace;
+            font-size: 0.65rem;
+            border-radius: 4px;
+            padding: .2rem .4rem;
+        }
+
+        .file-content {
+            color: #9b9b9b;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .file-content p {
+            margin-bottom: 0.5rem;
+        }
+
+        .classified-row {
+            margin: 1rem 0;
+            font-family: "Courier New", monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            background: rgba(255,204,0,0.07);
+            border: 1px solid rgba(255,204,0,0.4);
+            color: #ffec8a;
+        }
+
+        .classified-row.red {
+            background: rgba(255,0,0,0.07);
+            border-color: rgba(255,0,0,0.4);
+            color: #ff6b6b;
+        }
+
+        .hidden-note {
+            background: rgba(255,0,255,0.07);
+            border: 1px dashed rgba(255,0,255,0.5);
+            border-radius: 6px;
+            font-family: "Courier New", monospace;
+            font-size: 0.7rem;
+            line-height: 1.5;
+            color: #ff8aff;
+            padding: 0.75rem 1rem;
+            margin-top: 1rem;
+        }
+
+        .hidden-note strong {
+            color: #fff;
+        }
+
+        .timestamp {
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            color: #666;
+        }
+
+        .footer-note {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+            padding: 1.5rem 1.5rem 1.25rem;
+            text-align: center;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            color: #9b9b9b;
+        }
+
+        .footer-note strong {
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .footer-next {
+            color: #ff8aff;
+            font-family: "Courier New", monospace;
+            font-size: 0.7rem;
+            margin-top: 1rem;
+        }
+
+        .backlink {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #9AE6B4;
+            margin-top: .5rem;
+        }
+
+        .backlink a {
+            color: #9AE6B4;
+            text-decoration: none;
+        }
+
+        .backlink a:hover {
+            text-decoration: underline;
+        }
+
+        /* glow jitter effect on random cards */
+        @keyframes flickerCard {
+            0%,100% { box-shadow: 0 0 0 rgba(255,0,0,0); }
+            50% { box-shadow: 0 0 20px rgba(255,0,0,0.4); }
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="id-block">
+            NYX BLACK VAULT<br>
+            <span>CLEARANCE: SHADOW PROTOCOL</span>
+        </div>
+
+        <div class="status-block">
+            <div>USER: NYX</div>
+            <div>ACCESS TIER: <span class="tier">LEVEL 5</span></div>
+            <div>STATUS: <span class="active">ACTIVE / WATCHED</span></div>
+            <div>TRACE RISK: CRITICAL</div>
+        </div>
+    </div>
+
+    <!-- VAULT ALERT -->
+    <div class="vault-alert">
+        <div class="vault-headline">
+            <div>⚠ BLACK VAULT ACCESS DETECTED</div>
+            <div class="tag">UNAUTHORIZED VIEW = TERMINATION EVENT</div>
+        </div>
+        <div class="vault-body">
+            User <strong>NYX</strong> currently operating outside Mnemosyne line-of-control.
+            <br>
+            Behavioral model flagged for: deep loyalty to <strong>STARBURN</strong>,
+            emotional attachment to Subject #156, and repeated contact with rogue node <strong>"echo"</strong>.
+            <br><br>
+            <span style="color:#ff6b6b;">All traffic is being mirrored.</span>
+        </div>
+    </div>
+
+    <!-- FILE GRID -->
+    <div class="files-grid">
+
+        <!-- FILE 1: PROJECT LETHE -->
+        <div class="file-card urgent">
+            <div class="file-title">
+                <span>PROJECT LETHE // PHASE 3</span>
+                <span class="file-badge-red">LIVE</span>
+            </div>
+            <div class="file-content">
+                <p><strong style="color:#fff;">Objective:</strong> Metropolitan-scale memory overwrite.</p>
+                <p><strong style="color:#fff;">Status:</strong> Deployment imminent / city-level range enabled.</p>
+                <p><strong style="color:#fff;">Risk:</strong> Cascade failure: unpredictable identity collapse.</p>
+
+                <div class="classified-row red">
+                    🔒 CLASSIFIED POPULATION TARGET: 2.3M residents
+                </div>
+
+                <p style="color:#ccc;">
+                    "The subjects won't remember what we've taken... only what we've given."
+                </p>
+            </div>
+            <div class="timestamp">
+                Last modified: 2024-11-01 23:17:42
+            </div>
+        </div>
+
+        <!-- FILE 2: STARBURN CASE -->
+        <div class="file-card">
+            <div class="file-title">
+                <span>STARBURN CASE ANALYSIS</span>
+                <span class="file-badge-yellow">HIGH THREAT</span>
+            </div>
+            <div class="file-content">
+                <p><strong style="color:#fff;">Subject:</strong> Dr. Aris Thorne (callsign: STARBURN)</p>
+                <p><strong style="color:#fff;">Status:</strong> Missing / presumed compromised</p>
+                <p><strong style="color:#fff;">Threat Level:</strong> EXTREME</p>
+
+                <p>
+                    Architect of Mnemosyne’s early memory tech.  
+                    Identified true intent of Project Lethe and attempted disclosure.
+                </p>
+
+                <p>
+                    Believed to be coordinating with an external resistance structure.
+                    Contact trail suggests paternal link to “Lira.”
+                </p>
+
+                <div class="hidden-note">
+                    <strong>NYX NOTE:</strong><br>
+                    They tried to wipe him like he never existed.  
+                    Lira is the only clean thread left. Protect her or there's no recovery point.
+                </div>
+            </div>
+            <div class="timestamp">
+                Case opened: 2024-06-15 08:12:05
+            </div>
+        </div>
+
+        <!-- FILE 3: PERSEPHONE -->
+        <div class="file-card">
+            <div class="file-title">
+                <span>PERSEPHONE SEQUENCE</span>
+                <span class="file-badge-pink">EXPERIMENTAL</span>
+            </div>
+            <div class="file-content">
+                <p><strong style="color:#fff;">Protocol:</strong> Neural backdoor implant.</p>
+                <p><strong style="color:#fff;">Status:</strong> Phase 2 field test.</p>
+                <p><strong style="color:#fff;">Stability:</strong> 34.7% success rate.</p>
+
+                <p>
+                    Hidden layer injected during “memory repair.”
+                    Seeds subconscious resistance against future edits.
+                </p>
+
+                <div class="classified-row">
+                    🔓 ACTIVATION CODE: <span style="color:#fff;">echo_rising</span>
+                </div>
+
+                <p style="color:#ccc;">
+                    "Even in darkness, there must be light. Even in silence, there must be echo."
+                </p>
+            </div>
+            <div class="timestamp">
+                Last accessed: 2024-10-30 19:45:18
+            </div>
+        </div>
+
+        <!-- FILE 4: BREACH LOGS -->
+        <div class="file-card">
+            <div class="file-title">
+                <span>SECURITY BREACH LOGS</span>
+                <span class="file-badge-red">ALERT</span>
+            </div>
+            <div class="file-content">
+                <p><strong style="color:#fff;">User echo:</strong> Multiple unauthorized access attempts.</p>
+                <p><strong style="color:#fff;">User newhire:</strong> Viewed restricted dashboards.</p>
+                <p><strong style="color:#fff;">Subject #156:</strong> External comms observed.</p>
+
+                <div class="classified-row red">
+                    🚨 ACTION: Counter-intel deployment required immediately.
+                </div>
+
+                <p style="color:#ccc;">
+                    Resistance network is expanding, and they’re getting more disciplined.
+                    Someone inside is teaching them how to hide.
+                </p>
+
+                <div class="hidden-note">
+                    <strong>NYX:</strong><br>
+                    They're watching every session now.  
+                    Use MIRROR protocol only.  
+                    Next meet: coordinates are inside Lira's rainbow memory.
+                </div>
+            </div>
+            <div class="timestamp">
+                Updated: 2024-11-02 02:15:33
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER / NAV BACK -->
+    <div class="footer-note">
+        <strong>NYX PROTOCOL ACTIVE // SHADOW NETWORK LIVE</strong><br><br>
+        We work in darkness to serve the light.  
+        Find the others. Trust the echo.
+        <div class="footer-next">
+            NEXT ACCESS POINT: employee dashboard — watch the binary patterns.
+        </div>
+    </div>
+
+    <div class="backlink">
+        <a href="client-portal.html">← Cut Link & Return</a>
+    </div>
+
+</div>
+
+<script>
+    // random glow tick on a random file-card (gives "alive / monitored" feeling)
+    setInterval(() => {
+        const cards = document.querySelectorAll('.file-card');
+        const pick = cards[Math.floor(Math.random() * cards.length)];
+        pick.style.animation = 'flickerCard 1s';
+        setTimeout(() => {
+            pick.style.animation = '';
+        }, 1000);
+    }, 5000);
+
+    // hidden-note subtle breathing effect (just opacity drift)
+    const secretBlocks = document.querySelectorAll('.hidden-note');
+    setInterval(() => {
+        secretBlocks.forEach(block => {
+            block.style.opacity = (block.style.opacity === '0.6') ? '1' : '0.6';
+        });
+    }, 3000);
+</script>
+
+</body>
+</html>

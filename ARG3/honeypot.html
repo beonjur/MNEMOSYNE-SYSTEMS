@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mnemosyne Systems // Security Containment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 20% 20%, rgba(120,0,0,0.5) 0%, rgba(0,0,0,0) 70%),
+                radial-gradient(circle at 20% 20%, #1a1a1a 0%, #000 60%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            color: #fff;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", Roboto, sans-serif;
+        }
+
+        .frame {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,0,0,0.4);
+            box-shadow:
+                0 30px 80px rgba(255,0,0,0.18),
+                0 0 80px rgba(255,0,0,0.3) inset;
+            border-radius: 14px;
+            max-width: 640px;
+            width: 100%;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        /* subtle animated scanline across card */
+        .scanline {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 2px;
+            background: radial-gradient(circle, rgba(255,0,0,0.7) 0%, rgba(0,0,0,0) 70%);
+            animation: scan 4s linear infinite;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0%   { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        .icon {
+            font-size: 3rem;
+            line-height: 1;
+            text-align: center;
+            color: #ff4444;
+            text-shadow: 0 0 20px rgba(255,0,0,0.6);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%   { transform: scale(1);   filter: drop-shadow(0 0 6px rgba(255,0,0,0.6)); }
+            50%  { transform: scale(1.08); filter: drop-shadow(0 0 20px rgba(255,0,0,0.9)); }
+            100% { transform: scale(1);   filter: drop-shadow(0 0 6px rgba(255,0,0,0.6)); }
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            font-weight: 500;
+            text-align: center;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            color: #fff;
+            letter-spacing: -0.03em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #ff6b6b;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            margin-bottom: 2rem;
+            font-family: "Courier New", monospace;
+            text-shadow: 0 0 10px rgba(255,0,0,0.6);
+        }
+
+        .block {
+            background: rgba(255,0,0,0.07);
+            border: 1px solid rgba(255,0,0,0.4);
+            border-radius: 8px;
+            padding: 1rem 1rem 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .block h2 {
+            color: #ff4444;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            font-family: "Courier New", monospace;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-shadow: 0 0 8px rgba(255,0,0,0.7);
+        }
+
+        .block p {
+            color: #ddd;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .details-box {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,0,0,0.4);
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            font-family: "Courier New", monospace;
+            color: #ffb3b3;
+            font-size: 0.75rem;
+            line-height: 1.5;
+        }
+
+        .row-label {
+            color: #fff;
+        }
+
+        .threat {
+            color: #ff4444;
+            font-weight: bold;
+            text-shadow: 0 0 8px rgba(255,0,0,0.7);
+        }
+
+        .lockdown {
+            margin: 2rem 0 1.5rem 0;
+            text-align: center;
+            color: #ff4444;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
+            font-family: "Courier New", monospace;
+        }
+
+        .quote-box {
+            background: rgba(255,255,255,0.05);
+            border-left: 3px solid #ff4444;
+            border-radius: 4px;
+            padding: 1rem 1rem 1rem 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .quote-box p {
+            color: #ccc;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        .quote-author {
+            color: #888;
+            font-size: 0.7rem;
+            margin-top: 0.5rem;
+            font-style: normal;
+        }
+
+        .protocol-list {
+            background: rgba(255,0,0,0.07);
+            border: 1px solid rgba(255,0,0,0.4);
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: #ddd;
+            margin-bottom: 1.5rem;
+        }
+
+        .hint-box {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            color: #bbb;
+            margin-bottom: 1.5rem;
+        }
+
+        .hint-box em {
+            color: #fff;
+        }
+
+        .redirect-box {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            text-align: center;
+            color: #9AE6B4;
+            font-family: "Courier New", monospace;
+        }
+
+        .count-num {
+            color: #fff;
+            text-shadow: 0 0 8px rgba(255,255,255,0.7);
+        }
+
+        .flashing {
+            animation: flash 1s infinite;
+        }
+
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="frame">
+        <div class="scanline"></div>
+
+        <div class="icon">⚠️</div>
+
+        <h1>SECURITY BREACH DETECTED</h1>
+        <div class="subtitle">UNAUTHORIZED ACCESS ATTEMPT // CLASSIFIED NODE: ADMIN CORE</div>
+
+        <!-- immediate action -->
+        <div class="block">
+            <h2>🚨 IMMEDIATE ACTION REQUIRED</h2>
+            <p>Your access attempt has been flagged by Mnemosyne Intrusion Net.</p>
+            <div class="details-box">
+                <div><span class="row-label">Session Origin:</span> [REDACTED]</div>
+                <div><span class="row-label">Timestamp:</span> <span id="timestamp"></span></div>
+                <div><span class="row-label">User Agent:</span> CAPTURED</div>
+                <div><span class="row-label">Entry Point:</span> client-portal.html (admin)</div>
+                <div><span class="row-label">Threat Level:</span> <span class="threat flashing">HIGH</span></div>
+            </div>
+        </div>
+
+        <!-- lockdown -->
+        <div class="lockdown">
+            🔒 SECURITY LOCKDOWN ACTIVE
+        </div>
+
+        <!-- quote / in-universe CSO -->
+        <div class="quote-box">
+            <p>"Curiosity is the first step toward discovery.  
+            Know that some layers exist only to watch you."</p>
+            <div class="quote-author">- Dr. A. Finch, Chief Security Officer</div>
+        </div>
+
+        <!-- protocol summary -->
+        <div class="protocol-list">
+            <div style="color:#ff4444;font-family:'Courier New',monospace;font-weight:bold;margin-bottom:0.5rem;">
+                SECURITY PROTOCOL ENGAGED:
+            </div>
+            <div>• Incident logged to Mnemosyne Security Team</div>
+            <div>• Session forcibly terminated</div>
+            <div>• Behavioral pattern archived for replay analysis</div>
+            <div>• Continued attempts escalate legal response tier</div>
+        </div>
+
+        <!-- hint / lore -->
+        <div class="hint-box">
+            <strong style="color:#fff; font-family:'Courier New',monospace;">ADVISORY:</strong><br>
+            <em>"admin"</em> is a honeypot credential.  
+            Real access does not admit through Admin Core.<br><br>
+            Embedded clearance strings are seeded in <span style="color:#9AE6B4;">employee dashboards</span> and <span style="color:#9AE6B4;">Subject portals</span>, not here.
+        </div>
+
+        <!-- redirect -->
+        <div class="redirect-box">
+            You will be redirected to the public surface in <span class="count-num" id="countdown">10</span> seconds...
+        </div>
+    </div>
+
+    <script>
+        // timestamp
+        document.getElementById('timestamp').textContent = new Date().toLocaleString();
+
+        // redirect countdown
+        let countdown = 10;
+        const countdownElement = document.getElementById('countdown');
+        const timer = setInterval(() => {
+            countdown--;
+            countdownElement.textContent = countdown;
+            if (countdown <= 0) {
+                clearInterval(timer);
+                window.location.href = 'index.html';
+            }
+        }, 1000);
+
+        // pointer intimidation
+        document.addEventListener('mousemove', () => {
+            document.body.style.cursor = 'not-allowed';
+        });
+
+        // block keypresses
+        document.addEventListener('keydown', (e) => {
+            e.preventDefault();
+        });
+
+        // warn on close / refresh
+        window.addEventListener('beforeunload', (e) => {
+            e.preventDefault();
+            e.returnValue = '';
+        });
+
+        // spooky console logs
+        const warnings = [
+            "INTRUSION VECTOR ANALYZED...",
+            "SECURITY TEAM NOTIFIED...",
+            "TRACE ROUTE INITIATED...",
+            "BEHAVIORAL MODEL UPDATED...",
+            "RISK SCORE ESCALATED..."
+        ];
+
+        setInterval(() => {
+            console.log(warnings[Math.floor(Math.random() * warnings.length)]);
+        }, 3000);
+    </script>
+</body>
+</html>

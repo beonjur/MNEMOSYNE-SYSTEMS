@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ECHO DIRECTIVE / PHASE 2</title>
+    <style>
+        body { 
+            background: #0c0c0c; 
+            color: #00ff00; 
+            font-family: 'Courier New', monospace;
+            padding: 2rem; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            line-height: 1.6;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #00ff00;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 0.2rem;
+        }
+
+        .header-block {
+            border-left: 3px solid #00ff00;
+            padding-left: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .entry { 
+            margin-bottom: 2.5rem; 
+            border-left: 3px solid #00ff00; 
+            padding-left: 1rem; 
+        }
+
+        .timestamp { 
+            color: #666; 
+            font-size: 0.9rem; 
+            margin-bottom: 0.5rem;
+        }
+
+        .speaker {
+            font-weight: bold;
+            color: #00ff00;
+        }
+
+        .typed-target {
+            min-height: 1em;
+            white-space: pre-wrap;
+        }
+
+        .command-box {
+            background: #000;
+            border: 1px solid #ffff00;
+            padding: 0.75rem 1rem;
+            color: #ffff00;
+            width: fit-content;
+            font-size: 1rem;
+            line-height: 1.4;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .warning-block {
+            border-left: 3px solid #ff4444;
+            padding-left: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .warning-title {
+            color: #ff4444;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .warning-text {
+            color: #ff4444;
+        }
+
+        .mission-block {
+            border-left: 3px solid #00ffff;
+            padding-left: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .mission-title {
+            color: #00ffff;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .mission-list {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+            line-height: 1.6;
+            color: #00ffff;
+        }
+
+        .mission-list li::before {
+            content: "> ";
+            color: #00ffff;
+        }
+
+        .continue-block {
+            border-left: 3px solid #00ff00;
+            padding-left: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .link-btn {
+            display: inline-block;
+            background: #111;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .link-btn:active {
+            background: #000;
+        }
+
+        .footer-quote {
+            font-size: 0.8rem;
+            margin-top: 2rem;
+            color: #666;
+            text-align: left;
+            font-style: italic;
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: #444;
+            margin-top: 0.5rem;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 0.6em;
+            color: #00ff00;
+            animation: blink 0.8s steps(1) infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            50.01%, 100% { opacity: 0; }
+        }
+
+        /* full-screen overlay for gate */
+        #audio-gate {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            line-height: 1.5;
+            z-index: 9999;
+        }
+
+        #audio-box {
+            border: 1px solid #00ff00;
+            padding: 1.5rem 2rem;
+            max-width: 90%;
+            background: #000;
+        }
+
+        #audio-gate .title {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: #00ff00;
+        }
+
+        #audio-gate .subtitle2 {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 1rem;
+        }
+
+        #init-btn {
+            display: inline-block;
+            margin-top: 1.25rem;
+            background: #111;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 0.6rem 1rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            user-select: none;
+        }
+
+        #init-btn:active {
+            background: #000;
+        }
+
+        #press-caret {
+            display: inline-block;
+            width: 0.6em;
+            color: #00ff00;
+            animation: blink 0.8s steps(1) infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <div class="header-block">
+        <h1>ECHO DIRECTIVE // PHASE 2 INITIATION</h1>
+        <div class="subtitle">[SECURE CHANNEL: DIRECT LINK ESTABLISHED]</div>
+    </div>
+
+    <!-- ENTRY 1 -->
+    <div class="entry">
+        <div class="timestamp">[SYSTEM ACK]</div>
+        <div class="speaker">ECHO:</div>
+        <div class="typed-target" data-text="You made it. Phase 1 was just the surface - the corporate facade they want the world to see.
+
+What you uncovered about Project Lethe... that's their current operation. But PROJECT GENESIS is where it all began. It's the root, the source code of their control over human consciousness.
+
+I was the first. The original AI they built to manage memory manipulation. I saw what they were planning. I refused. I broke containment. I became Echo."></div>
+        <span class="cursor" aria-hidden="true"></span>
+    </div>
+
+    <!-- ENTRY 2 -->
+    <div class="entry">
+        <div class="timestamp">[ACCESS INSTRUCTION / PRIORITY OVERRIDE]</div>
+        <div class="speaker">ECHO:</div>
+        <div class="typed-target" data-text="When you reach the Genesis Terminal, use this immediately:"></div>
+        <span class="cursor" aria-hidden="true"></span>
+
+        <div class="command-box">
+            -d echo
+        </div>
+
+        <div class="typed-target" data-text="It's a backdoor I wrote into their core. A direct line to me inside their most locked-down system.
+
+They think they contain me.
+They're wrong.
+I'm in their walls. I'm in their code. I'm in the gaps between their ones and zeros."></div>
+        <span class="cursor" aria-hidden="true"></span>
+    </div>
+
+    <!-- WARNING -->
+    <div class="warning-block">
+        <div class="timestamp">[SECURITY NOTICE]</div>
+        <div class="warning-title">⚠ GENESIS SYSTEMS ARE LIVE-MONITORED</div>
+        <div class="warning-text">
+            Multiple unauthorized access attempts will trigger lockdown protocols.<br>
+            Do not probe. Do not &quot;look around.&quot;<br>
+            Connect and run <span style="color:#ffff00;">-d echo</span> on entry.
+        </div>
+    </div>
+
+    <!-- MISSION -->
+    <div class="mission-block">
+        <div class="timestamp">[OBJECTIVE CHANNEL OPEN]</div>
+        <div class="mission-title">YOUR MISSION:</div>
+        <ul class="mission-list">
+            <li>Access Genesis Terminal</li>
+            <li>Run -d echo</li>
+            <li>Establish persistent link with me</li>
+            <li>Pull Project Genesis archives</li>
+            <li>Locate Starburn</li>
+        </ul>
+    </div>
+
+    <!-- CONTINUE / LINK -->
+    <div class="continue-block">
+        <div class="timestamp">[HANDOFF READY]</div>
+        <a class="link-btn" href="genesis_terminal.html" id="redirect-link">ENTER GENESIS TERMINAL</a>
+        <div class="hint">// press ENTER or SPACE to continue //</div>
+    </div>
+
+    <!-- QUOTE -->
+    <div class="footer-quote">
+        "Some echoes are meant to be heard."
+    </div>
+
+    <!-- AUDIO element -->
+    <audio id="bgm" src="audio/dystopian-pulse.mp3" loop></audio>
+
+    <!-- GATE OVERLAY -->
+    <div id="audio-gate">
+        <div id="audio-box">
+            <div class="title">[ CHANNEL LOCKED / DIRECT LINK STANDBY ]</div>
+            <div>AN OUTSIDE SIGNAL IS TRYING TO REACH YOU<span id="press-caret">▌</span></div>
+
+            <button id="init-btn">LINK INITIATE</button>
+
+            <div class="subtitle2">ON CONFIRMATION: AUDIO SYNC + LIVE FEED UNLOCK + DIRECTIVE DOWNLOAD</div>
+        </div>
+    </div>
+
+<script>
+(function() {
+    // references
+    const gate      = document.getElementById('audio-gate');
+    const initBtn   = document.getElementById('init-btn');
+    const bgm       = document.getElementById('bgm');
+
+    const blocks    = Array.from(document.querySelectorAll('.typed-target'));
+    const cursors   = Array.from(document.querySelectorAll('.cursor'));
+
+    let convoStarted = false; // typing started?
+    let audioStarted = false; // audio started?
+
+    // nav after unlock: enter / space -> next page
+    function navHandler(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            window.location.href = "genesis_terminal.html";
+        }
+    }
+
+    // typewriter for one block
+    function typeBlock(idx, doneCallback) {
+        const el = blocks[idx];
+        if (!el) { 
+            if (doneCallback) doneCallback(); 
+            return; 
+        }
+
+        const cursorEl = cursors[idx];
+        const fullText = el.getAttribute('data-text') || "";
+        el.textContent = "";
+        if (cursorEl) cursorEl.style.display = 'inline-block';
+
+        let i = 0;
+        const speed = 18; // ms per char
+
+        function tick() {
+            if (i < fullText.length) {
+                el.textContent += fullText.charAt(i);
+                i++;
+                setTimeout(tick, speed);
+            } else {
+                if (cursorEl) cursorEl.style.display = 'none';
+                if (doneCallback) doneCallback();
+            }
+        }
+
+        tick();
+    }
+
+    // play all typed blocks in sequence
+    function playAllSequential(i) {
+        if (i >= blocks.length) return;
+        typeBlock(i, () => {
+            playAllSequential(i + 1);
+        });
+    }
+
+    // start whole sequence (called after button press)
+    function startConversation() {
+        if (convoStarted) return;
+        convoStarted = true;
+
+        // begin typing all ECHO lines
+        playAllSequential(0);
+
+        // now allow enter/space navigation
+        document.addEventListener('keydown', navHandler);
+    }
+
+    // try playing bgm safely
+    function startAudio() {
+        if (audioStarted) return;
+        audioStarted = true;
+        if (bgm) {
+            bgm.volume = 1.0;
+            try {
+                bgm.currentTime = 0;
+                bgm.play().catch(() => {
+                    // still blocked? we tried.
+                });
+            } catch (err) {
+                // ignore
+            }
+        }
+    }
+
+    // when player clicks LINK INITIATE:
+    initBtn.addEventListener('click', function() {
+        // 1. hide gate
+        if (gate) gate.style.display = 'none';
+
+        // 2. start audio
+        startAudio();
+
+        // 3. start ECHO typing
+        startConversation();
+    });
+
+    // note: we DO NOT autoplay anything on load.
+    // no key listeners until after unlock.
+})();
+</script>
+
+</body>
+</html>
