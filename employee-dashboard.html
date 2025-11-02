@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mnemosyne // Employee Dashboard</title>
+    <style>
+        body {
+            background: radial-gradient(circle at 20% 20%, #1a1a1a 0%, #000 60%);
+            color: #f5f5f5;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", Roboto, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 2rem 1rem 4rem;
+        }
+
+        .shell {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            gap: 2rem;
+        }
+
+        /* top identity bar */
+        .topbar {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            row-gap: 0.75rem;
+        }
+
+        .brand-block {
+            font-size: 0.8rem;
+            line-height: 1.4;
+            color: #fff;
+            letter-spacing: 0.08em;
+            font-weight: 500;
+        }
+        .brand-block span {
+            display: block;
+            color: #9AE6B4;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .access-block {
+            text-align: right;
+            font-family: "Courier New", monospace;
+            font-size: 0.7rem;
+            line-height: 1.4;
+            color: #9AE6B4;
+        }
+        .access-block .status {
+            color: #fff;
+        }
+
+        /* main dashboard card */
+        .dash-card {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.07);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+            border-radius: 12px;
+            padding: 2rem 1.5rem;
+        }
+
+        .dash-headline {
+            color: #fff;
+            margin: 0 0 0.5rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: -0.03em;
+        }
+
+        .dash-welcome {
+            color: #9b9b9b;
+            font-size: 0.9rem;
+            margin: 0 0 2rem;
+        }
+
+        /* alert block (INTERNAL MEMO) */
+        .alert-block {
+            background: rgba(255, 204, 0, 0.07);
+            border: 1px solid rgba(255, 204, 0, 0.4);
+            border-radius: 8px;
+            padding: 1rem 1rem 0.9rem;
+            color: #ffec8a;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            margin-bottom: 2rem;
+            font-family: "Courier New", monospace;
+        }
+
+        .alert-title {
+            font-weight: bold;
+            color: #fff6c7;
+            font-size: 0.75rem;
+            letter-spacing: 0.03em;
+            margin-bottom: 0.5rem;
+        }
+
+        /* section title */
+        .section-title {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            margin: 0 0 0.75rem;
+        }
+
+        /* project list */
+        .project-list {
+            list-style: none;
+            padding-left: 1rem;
+            margin: 0 0 2rem;
+            color: #ccc;
+            font-size: 0.8rem;
+            line-height: 1.6;
+        }
+        .project-list li {
+            position: relative;
+        }
+        .project-list li::before {
+            content: ">";
+            font-family: "Courier New", monospace;
+            color: #9AE6B4;
+            position: absolute;
+            left: -1rem;
+        }
+        .status-green {
+            color: #9AE6B4;
+            font-weight: 500;
+        }
+
+        .note-block {
+            font-size: 0.75rem;
+            color: #888;
+            font-style: italic;
+            line-height: 1.5;
+            max-width: 60ch;
+            margin-bottom: 2rem;
+        }
+
+        /* echo hint / next clue */
+        .terminal-box {
+            background: radial-gradient(circle at 20% 20%, rgba(154,230,180,0.12) 0%, rgba(0,0,0,0) 70%);
+            border: 1px solid rgba(154,230,180,0.3);
+            box-shadow: 0 30px 80px rgba(154,230,180,0.08);
+            border-radius: 10px;
+            padding: 1rem 1rem 1.25rem;
+            font-family: "Courier New", monospace;
+            color: #9AE6B4;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .terminal-head {
+            font-size: 0.7rem;
+            color: rgba(154,230,180,0.6);
+            margin-bottom: 0.75rem;
+        }
+
+        .scanline {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 2px;
+            background: radial-gradient(circle, rgba(154,230,180,0.6) 0%, rgba(0,0,0,0) 70%);
+            animation: scan 4s linear infinite;
+            opacity: 0.4;
+        }
+
+        @keyframes scan {
+            0%   { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        /* back link */
+        .backlink {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #9AE6B4;
+            margin-top: 1rem;
+        }
+
+        .backlink a {
+            color: #9AE6B4;
+            text-decoration: none;
+        }
+
+        .backlink a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="shell">
+
+    <!-- top bar like a pseudo-header -->
+    <div class="topbar">
+        <div class="brand-block">
+            MNEMOSYNE SYSTEMS<br>
+            <span>EMPLOYEE INTERFACE // INTERNAL ONLY</span>
+        </div>
+
+        <div class="access-block">
+            <div>ACCESS LEVEL: <span class="status">EMPLOYEE</span></div>
+            <div>MEMORY PROFILE: STABLE / OBSERVED</div>
+            <div>PHASE_3 VISIBILITY: PARTIAL</div>
+        </div>
+    </div>
+
+    <!-- main dashboard content -->
+    <div class="dash-card">
+        <h1 class="dash-headline">Employee Dashboard</h1>
+        <p class="dash-welcome">Welcome, Team Member.</p>
+
+        <div class="alert-block">
+            <div class="alert-title">INTERNAL MEMO / SECURITY NOTICE</div>
+            <div>
+                Unauthorized access detected in Project Lethe servers.
+                Security team investigating. Report any suspicious activity immediately.
+                <br><br>
+                // FLAG: "strange memory lapses" reported by multiple staff.
+                // HR advises continued normal behavior scripts in all external conversations.
+            </div>
+        </div>
+
+        <h2 class="section-title">Active Projects:</h2>
+        <ul class="project-list">
+            <li>Project Lethe — Phase 3 <span class="status-green">ACTIVE</span></li>
+            <li>Memory Archiving v2.1 — In Development</li>
+            <li>Neural Weaving Optimization</li>
+        </ul>
+
+        <div class="note-block">
+            Note: Some employees are reporting partial recall gaps and
+            artificial continuity seams in personal memory timelines.
+            HR is collecting incident reports and states there is
+            "no direct evidence" of narrative overwrite.
+        </div>
+
+        <div class="terminal-box">
+            <div class="scanline"></div>
+            <div class="terminal-head">/internal/signal-trace [clearance: echo]</div>
+            <div><strong>NEXT CLUE:</strong> Check the server logs.</div>
+            <div>Echo has been here too.</div>
+            <div>Look for the pattern in the error messages.</div>
+            <div>> repeated string: <span style="color:#fff;">"pr.edition"</span></div>
+        </div>
+
+        <div class="backlink">
+            <a href="client-portal.html">← Log Out</a>
+        </div>
+    </div>
+
+</div>
+</body>
+
+<!-- 
+    DEBUG MODE: Test credentials for ?
+    User: restricted
+    Pass: ?
+-->
+
+01100111 01100101 01101110 01100101 01110011 01101001 01110011
+
+-->
+
+</html>

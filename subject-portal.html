@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mnemosyne // Subject #156 Portal</title>
+    <style>
+        /* RESET-ish */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 20% 20%, rgba(154,230,180,0.12) 0%, rgba(0,0,0,0) 70%),
+                radial-gradient(circle at 80% 70%, rgba(255,0,255,0.08) 0%, rgba(0,0,0,0) 60%),
+                radial-gradient(circle at 20% 20%, #1a1a1a 0%, #000 60%);
+            color: #f5f5f5;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", Roboto, sans-serif;
+            min-height: 100vh;
+            padding: 2rem 1rem 4rem;
+            display: grid;
+            place-items: start center;
+        }
+
+        .shell {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            gap: 2rem;
+        }
+
+        /* TOP HEADER / like topbar in other pages */
+        .topbar {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            row-gap: 0.75rem;
+        }
+
+        .id-block {
+            font-size: 0.8rem;
+            line-height: 1.4;
+            color: #fff;
+            letter-spacing: 0.08em;
+            font-weight: 500;
+        }
+        .id-block span {
+            display: block;
+            color: #9AE6B4;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .status-block {
+            text-align: right;
+            font-family: "Courier New", monospace;
+            font-size: 0.7rem;
+            line-height: 1.4;
+            color: #9AE6B4;
+        }
+        .status-block .critical {
+            color: #fff;
+        }
+        .status-block .alert {
+            color: #ff6b6b;
+        }
+        .status-block .mask {
+            color: #ff8aff;
+        }
+
+        /* INTRO CARD (header explanation) */
+        .intro-card {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+            padding: 1.5rem 1.5rem 1.25rem;
+            text-align: center;
+        }
+
+        .intro-card h1 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #fff;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.5rem;
+        }
+
+        .intro-meta {
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: #9b9b9b;
+        }
+
+        .intro-meta .code {
+            color: #fff;
+            font-family: "Courier New", monospace;
+        }
+
+        .intro-hint {
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            line-height: 1.4;
+            color: #666;
+            font-family: "Courier New", monospace;
+        }
+
+        /* MEMORY GRID (cards of memories) */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: minmax(0,1fr);
+            gap: 1.5rem;
+        }
+        @media(min-width: 750px){
+            .memory-grid {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+            }
+        }
+        @media(min-width: 1100px){
+            .memory-grid {
+                grid-template-columns: repeat(4,minmax(0,1fr));
+            }
+        }
+
+        .memory-card {
+            cursor: pointer;
+            background: rgba(0,0,0,0.5);
+            border-radius: 10px;
+            padding: 1rem 1rem 0.9rem;
+            border: 1px solid rgba(255,255,255,0.07);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+            position: relative;
+            transition: all .2s ease;
+        }
+
+        .memory-card:hover {
+            box-shadow: 0 30px 80px rgba(154,230,180,0.18);
+            transform: translateY(-2px);
+        }
+
+        .memory-card.pink {
+            border-color: rgba(255,0,255,0.4);
+            box-shadow: 0 20px 60px rgba(255,0,255,0.2);
+        }
+        .memory-card.pink:hover {
+            box-shadow: 0 30px 80px rgba(255,0,255,0.3);
+        }
+
+        .memory-id {
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+            color: #fff;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .4rem;
+            align-items: baseline;
+        }
+
+        .memory-id .tag {
+            font-family: "Courier New", monospace;
+            font-size: 0.65rem;
+            line-height: 1.2;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .tag-stable {
+            color: #9AE6B4;
+            background: rgba(154,230,180,0.07);
+            border-color: rgba(154,230,180,0.4);
+        }
+        .tag-frag {
+            color: #ffec8a;
+            background: rgba(255,204,0,0.07);
+            border-color: rgba(255,204,0,0.4);
+        }
+        .tag-cute {
+            color: #ff8aff;
+            background: rgba(255,0,255,0.07);
+            border-color: rgba(255,0,255,0.4);
+        }
+
+        .memory-content {
+            font-size: 0.8rem;
+            line-height: 1.5;
+            font-style: italic;
+            color: #ccc;
+            margin-bottom: 0.75rem;
+        }
+
+        .memory-date {
+            font-size: 0.7rem;
+            color: #666;
+        }
+
+        .memory-hint {
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        /* MODAL OVERLAY */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* MODAL CARD */
+        .modal-content {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            background: rgba(0,0,0,0.6);
+            border-radius: 12px;
+            border: 1px solid rgba(255,0,255,0.4);
+            box-shadow:
+                0 30px 80px rgba(255,0,255,0.18),
+                0 0 60px rgba(255,0,255,0.2) inset,
+                0 0 120px rgba(255,0,255,0.25);
+            padding: 2rem 1.5rem 1.5rem;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: #ccc;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: .75rem;
+            right: 1rem;
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: #ff8aff;
+            cursor: pointer;
+            font-family: "Courier New", monospace;
+            text-shadow: 0 0 8px rgba(255,0,255,0.7);
+        }
+
+        .modal h2 {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #fff;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            align-items: baseline;
+        }
+
+        .rainbow-effect {
+            background: linear-gradient(45deg,#ff0000,#ff9900,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 600;
+        }
+
+        .secret-message {
+            color: #ff8aff;
+            font-style: italic;
+            margin-bottom: 1rem;
+        }
+
+        .coordinates {
+            background: rgba(255,0,255,0.07);
+            border: 1px solid rgba(255,0,255,0.4);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: "Courier New", monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            color: #ff8aff;
+        }
+
+        .coordinates strong {
+            color: #fff;
+        }
+
+        .modal-note {
+            margin-top: 1rem;
+            color: #9b9b9b;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        /* rainbow alt highlight lines */
+        .highlight-block {
+            background: rgba(255,204,0,0.07);
+            border: 1px solid rgba(255,204,0,0.4);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: "Courier New", monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            color: #ffec8a;
+            margin-bottom: 1rem;
+        }
+
+        .backlink {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #9AE6B4;
+            margin-top: .5rem;
+        }
+
+        .backlink a {
+            color: #9AE6B4;
+            text-decoration: none;
+        }
+        .backlink a:hover {
+            text-decoration: underline;
+        }
+
+        /* flicker effect on cute memories */
+        @keyframes flicker {
+            0%,100% { box-shadow: 0 0 0 rgba(255,0,255,0); }
+            50%     { box-shadow: 0 0 20px rgba(255,0,255,0.4); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="shell">
+
+    <!-- header/topbar -->
+    <div class="topbar">
+        <div class="id-block">
+            NEURAL MEMORY ACCESS PORTAL<br>
+            <span>SUBJECT ID: #156 / CODENAME: "STARBURN"</span>
+        </div>
+
+        <div class="status-block">
+            <div>OBSERVATION CLASS: <span class="critical">ACTIVE</span></div>
+            <div>RECALL INTEGRITY: 84.2%</div>
+            <div>PHASE_3 VISIBILITY: <span class="alert">ENABLED</span></div>
+            <div>MASK PROFILE: <span class="mask">"COMPLIANT / STABLE"</span></div>
+        </div>
+    </div>
+
+    <!-- intro info card -->
+    <div class="intro-card">
+        <h1>Subject #156 / Lira Archive Access</h1>
+        <div class="intro-meta">
+            You are viewing extracted memory fragments attributed to <span class="code">Lira</span> (2015).
+            Some fragments are emotionally stabilized. Others are degraded, redacted, or sealed.
+        </div>
+        <div class="intro-hint">
+            Click a memory to reveal hidden payloads.  
+            Watch for coordinates, code words, and sequence keys.
+        </div>
+    </div>
+
+    <!-- memory cards -->
+    <div class="memory-grid">
+
+        <!-- Rainbow Memory -->
+        <div class="memory-card pink" onclick="showMemory('rainbow')">
+            <div class="memory-id">
+                <span>🌈 RAINBOW DAY</span>
+                <span class="tag tag-cute">LIVE MEMORY</span>
+            </div>
+            <div class="memory-content">
+                "I SAW A RAINBOW TODAY!!! It was SO close i almost TOUCHED it!!"
+            </div>
+            <div class="memory-date">September 21, 2015 · 5:48 PM</div>
+            <div class="memory-hint">Tap to reveal embedded signal</div>
+        </div>
+
+        <!-- Color Pencil Memory -->
+        <div class="memory-card pink" onclick="showMemory('pencils')">
+            <div class="memory-id">
+                <span>🎨 COLOR PENCIL SET</span>
+                <span class="tag tag-cute">CUTE / SAFE</span>
+            </div>
+            <div class="memory-content">
+                "I GOT A NEW COLOR PENCIL SET!!!!!!!!! It smells like happiness lo!"
+            </div>
+            <div class="memory-date">September 28, 2015 · 7:21 PM</div>
+            <div class="memory-hint">Tap to reveal embedded signal</div>
+        </div>
+
+        <!-- Mirror Memory -->
+        <div class="memory-card pink" onclick="showMemory('mirror')">
+            <div class="memory-id">
+                <span>🪞 MIRROR DRAWING</span>
+                <span class="tag tag-frag">PARTIAL</span>
+            </div>
+            <div class="memory-content">
+                "i drew a mirror today :)"
+            </div>
+            <div class="memory-date">September 20, 2015 · 9:42 AM</div>
+            <div class="memory-hint">Tap to reveal embedded signal</div>
+        </div>
+
+        <!-- Bonjour Memory -->
+        <div class="memory-card pink" onclick="showMemory('bonjour')">
+            <div class="memory-id">
+                <span>🇫🇷 BONJOUR MOMENT</span>
+                <span class="tag tag-frag">DECODE</span>
+            </div>
+            <div class="memory-content">
+                "bonjour means hello but she says it like 'be on jur' like it's not french anymore"
+            </div>
+            <div class="memory-date">October 3, 2015 · 8:23 AM</div>
+            <div class="memory-hint">Tap to reveal embedded signal</div>
+        </div>
+
+    </div>
+
+    <div class="backlink">
+        <a href="client-portal.html">← Disconnect</a>
+    </div>
+</div>
+
+<!-- MODALS -->
+
+<!-- RAINBOW MODAL -->
+<div id="rainbowModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal('rainbowModal')">&times;</span>
+        <h2><span class="rainbow-effect">🌈 Rainbow Memory Unlocked</span></h2>
+
+        <div class="secret-message">
+            "Dad said rainbows are nature's secret messages. Look where colors meet the sky."
+        </div>
+
+        <div class="coordinates">
+            <strong>MIRROR PROTOCOL COORDINATES:</strong><br>
+            41.0086° N, 28.9802° E<br>
+            <em>// Where the rainbow touches the ground //</em>
+        </div>
+
+        <div class="modal-note">
+            These coordinates lead to the old observatory.  
+            Meet me there at sunset.
+        </div>
+    </div>
+</div>
+
+<!-- RAINBOW MODAL 2 (ALTERNATE SEQUENCE) -->
+<div id="rainbow2Modal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal('rainbow2Modal')">&times;</span>
+        <h2><span class="rainbow-effect">🌈 Rainbow Sequence Key</span></h2>
+
+        <div class="secret-message">
+            "Dad said each rainbow color has a secret number. Red starts the sequence."
+        </div>
+
+        <div class="highlight-block">
+            <strong>COLOR SEQUENCE:</strong><br>
+            7 - 13 - 22 - 34 - 47 - 61 - 76<br>
+            // follow the spectrum to the end
+        </div>
+
+        <div class="modal-note">
+            These numbers appear in the employee database.  
+            Find the pattern.
+        </div>
+    </div>
+</div>
+
+<!-- PENCILS MODAL -->
+<div id="pencilsModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal('pencilsModal')">&times;</span>
+        <h2 style="color:#ff8aff;">🎨 Color Pencil Memory Unlocked</h2>
+
+        <div class="secret-message">
+            "My favorite pencil was the sky blue one. It matched the summer days."
+        </div>
+
+        <div class="coordinates">
+            <strong>FREQUENCY PATTERN:</strong><br>
+            284.7 - 512.3 - 739.8 - 891.2<br>
+            <em>// Listen between the notes //</em>
+        </div>
+
+        <div class="modal-note">
+            These frequencies reveal something in the corporate audio files.
+        </div>
+    </div>
+</div>
+
+<!-- MIRROR MODAL -->
+<div id="mirrorModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal('mirrorModal')">&times;</span>
+        <h2 style="color:#ff8aff;">🪞 Mirror Memory Unlocked</h2>
+
+        <div class="secret-message">
+            "When you look in a mirror, you see yourself. But what if you see someone else?"
+        </div>
+
+        <div class="coordinates">
+            <strong>REFLECTION CODE:</strong><br>
+            shadow_whisper<br>
+            <em>// Some echoes are meant for darkness //</em>
+        </div>
+
+        <div class="modal-note">
+            This phrase appears in Nyx's encrypted files.  
+            Find the connection.
+        </div>
+    </div>
+</div>
+
+<!-- BONJOUR MODAL -->
+<div id="bonjourModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal('bonjourModal')">&times;</span>
+        <h2 style="color:#ff8aff;">🇫🇷 Bonjour Memory Unlocked</h2>
+
+        <div class="secret-message">
+            "Hello in many languages, but only one true meaning."
+        </div>
+
+        <div class="coordinates">
+            <strong>WORD PATTERN:</strong><br>
+            bonjour - hola - ciao - konnichiwa<br>
+            <em>// First letters tell the story //</em>
+        </div>
+
+        <div class="modal-note">
+            Look for this sequence in the communication logs.
+        </div>
+    </div>
+</div>
+
+<script>
+    function showMemory(type) {
+        // special case: rainbow has 2 layers, unlock second after a delay
+        if (type === 'rainbow') {
+            // show first modal
+            document.getElementById('rainbowModal').style.display = 'flex';
+
+            // after short delay, also prep the second layer flicker to hint there's more
+            setTimeout(() => {
+                document.getElementById('rainbowModal').style.boxShadow =
+                    '0 0 30px rgba(255,255,255,0.4), 0 0 120px rgba(255,0,255,0.2)';
+            }, 800);
+            return;
+        }
+
+        const id = type + 'Modal';
+        const modal = document.getElementById(id);
+        if (modal) {
+            modal.style.display = 'flex';
+        }
+    }
+
+    function closeModal(id) {
+        const m = document.getElementById(id);
+        if (m) m.style.display = 'none';
+    }
+
+    // click outside closes
+    window.addEventListener('click', (ev) => {
+        if (ev.target.classList && ev.target.classList.contains('modal')) {
+            ev.target.style.display = 'none';
+        }
+    });
+
+    // esc closes all
+    document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+            document.querySelectorAll('.modal').forEach(m => {
+                m.style.display = 'none';
+            });
+        }
+        // secret: press "2" while rainbow modal is open → reveal rainbow2Modal
+        if (ev.key === '2') {
+            const rainbowOpen = document.getElementById('rainbowModal').style.display === 'flex';
+            if (rainbowOpen) {
+                document.getElementById('rainbowModal').style.display = 'none';
+                document.getElementById('rainbow2Modal').style.display = 'flex';
+            }
+        }
+    });
+
+    // subtle breathing flicker on memory cards with pink class
+    setInterval(() => {
+        const cards = document.querySelectorAll('.memory-card.pink');
+        const choice = cards[Math.floor(Math.random() * cards.length)];
+        choice.style.animation = 'flicker 1s';
+        setTimeout(()=>{ choice.style.animation=''; }, 1000);
+    }, 5000);
+</script>
+
+</body>
+
+<!-- 
+    DEBUG MODE: Test credentials for ?
+    User: ?
+    Pass: shadow
+-->
+
+</html>

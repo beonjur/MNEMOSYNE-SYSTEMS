@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Press Kit - Mnemosyne Systems</title>
+    <style>
+        body {
+            background: radial-gradient(circle at 20% 20%, #1a1a1a 0%, #000 60%);
+            color: #f5f5f5;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", Roboto, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 2rem 1rem 4rem;
+        }
+
+        .wrap {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.07);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+            border-radius: 12px;
+            padding: 2rem clamp(1rem,2vw,2rem);
+        }
+
+        h1 {
+            margin: 0 0 0.5rem;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #fff;
+            letter-spacing: -0.03em;
+        }
+
+        .subtitle {
+            color: #9AE6B4;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 2rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(min(250px,100%), 1fr));
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 10px;
+            padding: 1rem 1rem 0.75rem;
+        }
+
+        .card h2 {
+            margin: 0 0 0.5rem;
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: -0.03em;
+        }
+
+        .card p {
+            margin: 0;
+            color: #9b9b9b;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .download-area {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .download-area-title {
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-size: 0.8rem;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-row button {
+            background: #9AE6B4;
+            color: #000;
+            border: 0;
+            padding: 0.4rem 0.6rem;
+            font-size: 0.7rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .file-row button:hover {
+            filter: brightness(1.05);
+        }
+
+        .divider {
+            height: 1px;
+            border-top: 1px solid rgba(255,255,255,0.07);
+            margin: 2rem 0;
+        }
+
+        .backlink {
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .backlink a {
+            color: #9AE6B4;
+            text-decoration: none;
+        }
+
+        .backlink a:hover {
+            text-decoration: underline;
+        }
+
+        /* hidden sector */
+        .unlock-wrap {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(154,230,180,0.4);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: "Courier New", monospace;
+            color: #9AE6B4;
+            font-size: 0.75rem;
+            line-height: 1.5;
+        }
+
+        .unlock-head {
+            color: rgba(154,230,180,0.6);
+            font-size: 0.7rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .unlock-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .unlock-input {
+            flex: 1;
+            min-width: 160px;
+            background: #000;
+            border: 1px solid rgba(154,230,180,0.4);
+            color: #9AE6B4;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.75rem;
+            outline: none;
+        }
+
+        .unlock-input:focus {
+            border-color: #9AE6B4;
+            box-shadow: 0 0 8px rgba(154,230,180,0.4);
+        }
+
+        .unlock-btn {
+            background: #9AE6B4;
+            color: #000;
+            border: 0;
+            padding: 0.5rem 0.75rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+
+        .unlock-btn:hover {
+            filter: brightness(1.08);
+        }
+
+        .unlock-error {
+            color: #ff4d4d;
+            display: none;
+            font-size: 0.7rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .unlock-secret {
+            display: none;
+            background: rgba(0,0,0,0.8);
+            border: 1px solid rgba(255,0,0,0.4);
+            color: #fff;
+            padding: 1rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            line-height: 1.5;
+        }
+
+        .unlock-secret strong {
+            color: #ff4d4d;
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrap">
+    <h1>Press Kit / Public Narrative Packet</h1>
+    <div class="subtitle">Mnemosyne Systems &mdash; Human Memory Continuity Solutions</div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>About Mnemosyne</h2>
+            <p>
+                Mnemosyne Systems provides AI-assisted memory capture,
+                recall stabilization and identity persistence tooling
+                for enterprise and high-net-worth continuity clients.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>Talking Points</h2>
+            <p>
+                - "Empowering users to own their story"<br>
+                - "Wellness through cognitive clarity"<br>
+                - "Never forget who you are"
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>Executive Quote</h2>
+            <p>
+                "Memory is the last true luxury.
+                We make sure you never lose it."</p>
+        </div>
+    </div>
+
+    <div class="download-area">
+        <div class="download-area-title">Downloads</div>
+
+        <div class="file-row">
+            <div>
+                Brand Logo Pack (PNG / SVG)
+                <div style="color:#9b9b9b;font-size:0.7rem;">Press use only</div>
+            </div>
+            <button>DOWNLOAD</button>
+        </div>
+
+        <div class="file-row">
+            <div>
+                Executive Portraits
+                <div style="color:#9b9b9b;font-size:0.7rem;">Public approved</div>
+            </div>
+            <button>DOWNLOAD</button>
+        </div>
+
+        <div class="file-row">
+            <div>
+                Product Screenshots
+                <div style="color:#9b9b9b;font-size:0.7rem;">v3.1 interface</div>
+            </div>
+            <button>DOWNLOAD</button>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- LOCKED SECTION -->
+    <div class="unlock-wrap">
+        <div class="unlock-head">/internal/disclosure [clearance: echo]</div>
+
+        <div class="unlock-error" id="unlock-error">
+            INVALID AUTH STRING // REPORT LOGGED
+        </div>
+
+        <div class="unlock-row">
+            <input class="unlock-input" id="unlock-code" type="text" placeholder="access code required">
+            <button class="unlock-btn" onclick="unlock()">UNLOCK</button>
+        </div>
+
+        <div class="unlock-secret" id="unlock-secret">
+            <strong>INTERNAL USE ONLY.</strong><br><br>
+            PHASE_3 rollout authorized.<br>
+            User-facing narrative remains "self-care / digital journaling".<br><br>
+
+            TRUE FUNCTIONAL OBJECTIVE:<br>
+            - Gradual overwrite of conflict memories.<br>
+            - Forced alignment of self-story to provided script.<br>
+            - Voluntary consent theater maintained at all times.<br><br>
+
+            PUBLIC MESSAGING (DO NOT DEVIATE):<br>
+            "Mnemosyne does not alter memory. Mnemosyne preserves memory."<br><br>
+
+            If questioned about "ECHO / OBLIVION layer", respond:<br>
+            "That's an experimental backup subsystem for enterprise continuity."<br>
+        </div>
+    </div>
+
+    <div class="backlink">
+        <a href="index.html">← Return to Site</a>
+    </div>
+</div>
+
+<script>
+function unlock() {
+    const code = document.getElementById('unlock-code').value.trim();
+    const err = document.getElementById('unlock-error');
+    const secret = document.getElementById('unlock-secret');
+
+    if (code.toLowerCase() === 'pr.edition') {
+        err.style.display = 'none';
+        secret.style.display = 'block';
+    } else {
+        err.style.display = 'block';
+        secret.style.display = 'none';
+    }
+}
+</script>
+
+</body>
+</html>
